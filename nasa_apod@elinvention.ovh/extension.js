@@ -17,9 +17,8 @@ import Timer from './utils/timer.js';
 import * as Utils from './utils/utils.js';
 
 
-const NasaApodURL = 'https://api.nasa.gov/planetary/apod';
-const NasaApodWebsiteURL = 'https://apod.nasa.gov/apod/';
-const NasaApodGetYourAPIURL = 'https://api.nasa.gov/';
+const NasaApodURL = 'https://science.nasa.gov/wp-json/wp/v2/apod-basic';
+const NasaApodWebsiteURL = 'https://science.nasa.gov/apod/';
 
 const IndicatorName = 'NasaApodIndicator';
 const TIMEOUT_SECONDS = 6 * 3600;
@@ -41,13 +40,6 @@ function xdg_open(url) {
  */
 function open_website() {
     xdg_open(NasaApodWebsiteURL);
-}
-
-/**
- *
- */
-function open_getapi() {
-    xdg_open(NasaApodGetYourAPIURL);
 }
 
 /**
@@ -76,6 +68,68 @@ MediaTypeError.prototype.name = 'MediaTypeError';
 MediaTypeError.prototype.constructor = MediaTypeError;
 
 /**
+ * @param {string} html HTML fragment
+ * @returns {string} Plain text
+ */
+function strip_html(html) {
+    if (!html)
+        return '';
+    return html
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<[^>]*>/g, '')
+        .replace(/&#(x[0-9a-f]+|\d+);/gi, (__, code) => {
+            const val = code.toLowerCase().startsWith('x') ? parseInt(code.slice(1), 16) : parseInt(code, 10);
+            return String.fromCodePoint(val);
+        })
+        .replace(/&quot;/g, '"')
+        .replace(/&apos;/g, "'")
+        .replace(/&nbsp;/g, ' ')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&amp;/g, '&')
+        .replace(/[ \t]+/g, ' ')
+        .trim();
+}
+
+/**
+ * Converts a response of the apod-basic endpoint to the shape of the old
+ * api.nasa.gov response, which is what _parseData expects.
+ *
+ * @param {string|object} response Response body of the apod-basic endpoint
+ * @returns {object} date, title, explanation, copyright, media_type, url, hdurl
+ */
+function normalize_apod(response) {
+    let entry = typeof response === 'string' ? JSON.parse(response) : response;
+    if (Array.isArray(entry))
+        entry = entry[0];
+
+    const normalized = {
+        'date': entry['date'],
+        'title': strip_html(entry['title']),
+        'explanation': strip_html(entry['explanation']).replace(/^Explanation:\s*/, ''),
+        'media_type': entry['media_type'],
+        'url': entry['url'],
+        'hdurl': entry['hdurl'],
+    };
+
+    const copyright = strip_html(entry['copyright'] ?? entry['credit'] ?? '');
+    if (copyright)
+        normalized['copyright'] = copyright;
+
+    if (entry['media_type'] === 'image' && entry['hdurl']) {
+        const baseImageUrl = entry['hdurl'].split('?')[0];
+        normalized['hdurl'] = baseImageUrl;
+        normalized['url'] = `${baseImageUrl}?w=960`;
+    } else if (entry['media_type'] === 'video') {
+        const embed = (entry['basic_html'] ?? '').match(/https:\/\/www\.youtube(?:-nocookie)?\.com\/embed\/[a-zA-Z0-9_-]+/);
+        if (embed)
+            normalized['url'] = embed[0];
+    }
+
+    return normalized;
+}
+
+/**
  * @param {object} item A label object
  * @param {string} text Text to set on the label
  */
@@ -94,8 +148,6 @@ const NasaApodIndicator = GObject.registerClass({
         this._httpSession = extension._httpSession;
 
         this._descriptionActions  = [{'name': _('NASA APOD website'), 'fun': open_website}];
-        this._apiKeyErrorActions  = [{'name': _('Get an API key'), 'fun': open_getapi},
-            {'name': _('Settings'), 'fun': () => extension.openPreferences()}];
         this._networkErrorActions = [{'name': _('Retry'), 'fun': () => this._refresh(true)},
             {'name': _('Settings'), 'fun': () => extension.openPreferences()}];
 
@@ -112,7 +164,7 @@ const NasaApodIndicator = GObject.registerClass({
 
         // Indicator visibility
         this.visible = !this._settings.get_boolean('hide'); // set initial state
-        this._settings.connect('changed::hide', () => {
+        this._hideChangedId = this._settings.connect('changed::hide', () => {
             this.visible = !this._settings.get_boolean('hide');
         });
 
@@ -162,7 +214,7 @@ const NasaApodIndicator = GObject.registerClass({
         this.menu.addMenuItem(this.wallpaperItem);
         this.menu.addMenuItem(this._settingsItem);
 
-        this.menu.connect('open-state-changed', (menu, isOpen) => {
+        this._menuOpenStateChangedId = this.menu.connect('open-state-changed', (menu, isOpen) => {
             if (isOpen)
                 this._updateMenuItems();
         });
@@ -184,8 +236,7 @@ const NasaApodIndicator = GObject.registerClass({
             }
         }
 
-        this._settings.connect('changed::api-keys', this._populateKeys.bind(this));
-        this._settings.connect('changed::pinned-background', this._pinnedBackground.bind(this));
+        this._pinnedBackgroundChangedId = this._settings.connect('changed::pinned-background', this._pinnedBackground.bind(this));
 
         if (this._settings.get_string('pinned-background') === '') {
             // Schedule a refresh only if user did not pin a background.
@@ -310,13 +361,6 @@ const NasaApodIndicator = GObject.registerClass({
         this._restartTimeout(10);
     }
 
-    _populateKeys() {
-        this._apiKeys = this._settings.get_strv('api-keys')
-                .map(k => [k, Math.random()])
-                .sort(([__, a], [___, b]) => a - b)
-                .map(([k, __]) => k);
-    }
-
     _refreshButton() {
         if (this._settings.get_string('pinned-background') !== '')
             this._settings.reset('pinned-background');
@@ -349,75 +393,58 @@ const NasaApodIndicator = GObject.registerClass({
         }
 
         this._updatePending = true;
-        this._populateKeys();
         this.refreshStatusItem.label.set_text(_('Pending refresh'));
 
-        /* eslint-disable no-await-in-loop */
-        while (this._updatePending && this._apiKeys.length > 0) {
-            let apiKey = this._apiKeys[0];
-            let pinned = this._settings.get_string('pinned-background');
-            let url = `${NasaApodURL}?api_key=${apiKey}`;
-            if (pinned.length > 0)
-                url += `&date=${Utils.parse_path(pinned).date}`;
-            Utils.ext_log(url);
+        let pinned = this._settings.get_string('pinned-background');
+        let url = `${NasaApodURL}?per_page=1`;
+        if (pinned.length > 0) // YYYY-MM-DD to yyMMdd
+            url = `${NasaApodURL}/${Utils.parse_path(pinned).date.replace(/-/g, '').slice(2)}`;
+        Utils.ext_log(url);
 
-            // create an http message
-            let message = Soup.Message.new('GET', url);
+        // create an http message
+        let message = Soup.Message.new('GET', url);
 
-            try {
-                // download response
-                const response = await Utils.make_request(this._httpSession, message);
+        try {
+            // download response
+            const response = JSON.stringify(normalize_apod(await Utils.make_request(this._httpSession, message)));
 
-                this._settings.set_string('last-json', response);
-                this._settings.set_uint64('last-refresh', Date.now());
+            this._settings.set_string('last-json', response);
+            this._settings.set_uint64('last-refresh', Date.now());
 
-                this._parseData(response);
-                await this._downloadImage();
-                this._updatePending = false; // make sure not to repeat while
-            } catch (e) {
-                Utils.ext_log(e);
-                if (e instanceof MediaTypeError) {
-                    this._notifyAPIResults();
-                    this._refreshDone();
-                } else if (Number.isInteger(e)) {
-                    if (e === 403) {
-                        this._refreshDone(-1);
-                        Notifications.notifyError(_('Invalid NASA API key (error 403)'),
-                            _('Check that your key is correct or use the default key.'),
-                            this._apiKeyErrorActions
-                        );
-                    } else if (message.status_code === 429) {
-                        Utils.ext_log(`API key ${this._apiKeys[0]} is rate limited.`);
-                        this._apiKeys.shift();
-                    } else {
-                        Notifications.notifyError(_('Network error'),
-                            _('HTTP status code {0}.').replace('{0}', message.status_code),
-                            this._networkErrorActions,
-                            user_initiated
-                        );
-                        this._refreshDone(RETRY_NETWORK_ERROR);
-                    }
-                } else {
+            this._parseData(response);
+            await this._downloadImage();
+            this._updatePending = false; // make sure not to repeat while
+        } catch (e) {
+            Utils.ext_log(e);
+            if (e instanceof MediaTypeError) {
+                this._notifyAPIResults();
+                this._refreshDone();
+            } else if (Number.isInteger(e)) {
+                if (e === 429) {
                     Notifications.notifyError(
-                        _('Generic error'),
-                        e.toString(),
+                        _('Over rate limit (error 429)'),
+                        _('Too many requests. Please try again later.'),
                         this._networkErrorActions,
                         user_initiated
                     );
-                    this._refreshDone(-1);
+                    this._refreshDone(RETRY_RATE_LIMIT_SECONDS);
+                } else {
+                    Notifications.notifyError(_('Network error'),
+                        _('HTTP status code {0}.').replace('{0}', message.status_code),
+                        this._networkErrorActions,
+                        user_initiated
+                    );
+                    this._refreshDone(RETRY_NETWORK_ERROR);
                 }
+            } else {
+                Notifications.notifyError(
+                    _('Generic error'),
+                    e.toString(),
+                    this._networkErrorActions,
+                    user_initiated
+                );
+                this._refreshDone(-1);
             }
-        }
-        /* eslint-enable no-await-in-loop */
-
-        if (this._apiKeys.length === 0) {
-            Notifications.notifyError(_('Over rate limit (error 429)'),
-                _('Get your API key at https://api.nasa.gov/ to have 1000 requests per hour just for you.'),
-                this._apiKeyErrorActions,
-                user_initiated
-            );
-            this._populateKeys();
-            this._refreshDone(RETRY_RATE_LIMIT_SECONDS);
         }
     }
 
@@ -446,19 +473,25 @@ const NasaApodIndicator = GObject.registerClass({
                 parsed['url'] = `https://i.ytimg.com/vi/${video_id}/hqdefault.jpg`;
                 parsed['media_type'] = 'image';
                 Utils.ext_log(`Replaced video (id=${video_id}) with thumbnail: ${parsed['url']}, hires: ${parsed['hdurl']}`);
+            } else if (parsed['hdurl']) {
+                const baseImageUrl = parsed['hdurl'].split('?')[0];
+                parsed['hdurl'] = baseImageUrl;
+                parsed['url'] = `${baseImageUrl}?w=960`;
+                parsed['media_type'] = 'image';
+                Utils.ext_log(`Replaced video with still image: ${parsed['url']}, hires: ${parsed['hdurl']}`);
             }
         }
 
         if (parsed['media_type'] === 'image') {
-            let url_split = parsed['url'].split('.');
-            let extension = url_split[url_split.length - 1];
-            let NasaApodDir = Utils.getDownloadFolder(this._settings);
-            let date = parsed['date'];
-            let title = parsed['title'].replace(/[/\\:]/, '_');
-
             let url = parsed['url'];
             if (use_hd && 'hdurl' in parsed)
                 url = parsed['hdurl'];
+
+            let url_split = url.split('?')[0].split('.');
+            let extension = url_split[url_split.length - 1];
+            let NasaApodDir = Utils.getDownloadFolder(this._settings);
+            let date = parsed['date'];
+            let title = parsed['title'].replace(/[/\\:*?"<>|]/g, '_').trim();
 
             this.data = {
                 'title': parsed['title'],
@@ -506,12 +539,12 @@ const NasaApodIndicator = GObject.registerClass({
         let total_size = 0;
         let bytes_so_far = 0;
 
-        message.connect('got-headers', () => {
+        const gotHeadersId = message.connect('got-headers', () => {
             total_size = message.get_response_headers().get_content_length();
             Utils.ext_log(`got-headers, total size: ${total_size}B`);
         });
 
-        message.connect('got-body-data', (__, size) => {
+        const gotBodyDataId = message.connect('got-body-data', (__, size) => {
             bytes_so_far += size;
 
             if (total_size) {
@@ -527,6 +560,7 @@ const NasaApodIndicator = GObject.registerClass({
             await Utils.replace_contents(file, downloaded_bytes);
 
             Utils.ext_log('Download successful');
+            Utils.deleteOldImages(this._settings);
             this._setBackground();
             this._notifyAPIResults();
             if (this._settings.get_string('pinned-background') === '')
@@ -540,11 +574,26 @@ const NasaApodIndicator = GObject.registerClass({
                 this._networkErrorActions);
             file.delete(null);
             this._refreshDone();
+        } finally {
+            message.disconnect(gotHeadersId);
+            message.disconnect(gotBodyDataId);
         }
     }
 
     stop() {
         Timer.remove_all();
+        if (this._hideChangedId) {
+            this._settings?.disconnect(this._hideChangedId);
+            this._hideChangedId = null;
+        }
+        if (this._pinnedBackgroundChangedId) {
+            this._settings?.disconnect(this._pinnedBackgroundChangedId);
+            this._pinnedBackgroundChangedId = null;
+        }
+        if (this._menuOpenStateChangedId) {
+            this.menu?.disconnect(this._menuOpenStateChangedId);
+            this._menuOpenStateChangedId = null;
+        }
         this.menu.removeAll();
     }
 });
@@ -559,7 +608,7 @@ export default class NasaApodExtension extends Extension {
         let position = this._settings.get_int('indicator-position');
         Main.panel.addToStatusArea(this.uuid, this._indicator, position, 'right');
 
-        this._settings.connect('changed::indicator-position', (s, key) => {
+        this._indicatorPositionChangedId = this._settings.connect('changed::indicator-position', (s, key) => {
             if (this._indicator) {
                 let new_position = s.get_int(key);
                 this._indicator.stop();
@@ -571,11 +620,16 @@ export default class NasaApodExtension extends Extension {
     }
 
     disable() {
+        if (this._indicatorPositionChangedId) {
+            this._settings?.disconnect(this._indicatorPositionChangedId);
+            this._indicatorPositionChangedId = null;
+        }
         this._indicator?.stop();
         this._indicator?.destroy();
         this._httpSession?.abort();
         this._httpSession = null;
         this._indicator = null;
+        this._settings = null;
     }
 }
 

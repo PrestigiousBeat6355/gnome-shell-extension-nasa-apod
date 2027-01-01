@@ -5,6 +5,7 @@ import Adw from 'gi://Adw';
 import Gtk from 'gi://Gtk';
 import GObject from 'gi://GObject';
 import Gio from 'gi://Gio';
+import Gdk from 'gi://Gdk';
 import GdkPixbuf from 'gi://GdkPixbuf';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
@@ -34,10 +35,12 @@ function buildHistoryFlowBoxChild(file, info) {
         label: info.date,
         wrap: true,
     });
-    const image = new Gtk.Image({
-        valign: 'start',
+    const image = new Gtk.Picture({
+        content_fit: Gtk.ContentFit.CONTAIN,
         width_request: PREVIEW_SIZE,
         height_request: PREVIEW_SIZE,
+        hexpand: true,
+        vexpand: true,
     });
 
     box.append(title_label);
@@ -48,7 +51,7 @@ function buildHistoryFlowBoxChild(file, info) {
     let stream = file.read(null);
     GdkPixbuf.Pixbuf.new_from_stream_at_scale_async(stream, PREVIEW_SIZE, PREVIEW_SIZE, true, null, function (source, res) {
         let pix = GdkPixbuf.Pixbuf.new_from_stream_finish(res);
-        image.set_from_pixbuf(pix);
+        image.set_paintable(Gdk.Texture.new_for_pixbuf(pix));
     });
 
     return row;
@@ -72,15 +75,25 @@ class NasaApodHistoryPage extends Adw.PreferencesPage {
             wrap: true,
         });
 
+        // Size label
+        const sizeLabel = new Gtk.Label({
+            justify: Gtk.Justification.CENTER,
+            css_classes: ['dim-label'],
+            margin_bottom: 12,
+        });
+
+        const updateSizeLabel = () => {
+            const downloadFolder = Utils.getDownloadFolder(settings);
+            const totalSize = Utils.getDirectorySize(downloadFolder);
+            sizeLabel.label = _('Total download size: {0}').replace('{0}', Utils.formatSize(totalSize));
+        };
+        updateSizeLabel();
+
         // History page
         let file_names = [];
         const pinned = settings.get_string('pinned-background');
         const downloadFolder = Utils.getDownloadFolder(settings);
 
-        const historyScroll = new Gtk.ScrolledWindow({
-            vexpand: true,
-        });
-        const viewport = new Gtk.Viewport();
         const historyFlowBox = new Gtk.FlowBox({
             column_spacing: 6,
             row_spacing: 6,
@@ -89,10 +102,15 @@ class NasaApodHistoryPage extends Adw.PreferencesPage {
             max_children_per_line: 5,
             activate_on_single_click: false,
             can_focus: false,
+            margin_bottom: 12,
         });
 
-        historyScroll.set_child(viewport);
-        viewport.set_child(historyFlowBox);
+        const loadMoreButton = new Gtk.Button({
+            label: _('Load More'),
+            halign: Gtk.Align.CENTER,
+            margin_bottom: 12,
+            visible: false,
+        });
 
         /**
          * @param {number} [limit=6] the number of thumbnails to load at a time
@@ -100,7 +118,7 @@ class NasaApodHistoryPage extends Adw.PreferencesPage {
         function load_files_thumbnails(limit = 6) {
             Utils.ext_log('load_files_thumbnails');
             let file_name, i = 0;
-            while ((file_name = file_names.pop()) !== undefined && i < limit) {
+            while (i < limit && (file_name = file_names.pop()) !== undefined) {
                 try {
                     let path = downloadFolder + file_name;
                     let file = Gio.file_new_for_path(path);
@@ -110,13 +128,15 @@ class NasaApodHistoryPage extends Adw.PreferencesPage {
                     historyFlowBox.insert(child, -1);
                     if (pinned === info.filename)
                         historyFlowBox.select_child(child);
+                    i++;
                 } catch (err) {
                     Utils.ext_log(err);
-                } finally {
-                    i++;
                 }
             }
+            loadMoreButton.visible = file_names.length > 0;
         }
+
+        loadMoreButton.connect('clicked', () => load_files_thumbnails());
 
         let previous_selection = null;
         historyFlowBox.connect('selected_children_changed', function () {
@@ -143,30 +163,103 @@ class NasaApodHistoryPage extends Adw.PreferencesPage {
         });
 
 
-        historyScroll.connect('edge-reached', function (__, pos) {
-            if (pos === 3) {  // if user reached the bottom of the SrolledWindow
-                Utils.ext_log('Reached bottom of SrolledWindow');
-                load_files_thumbnails();
-            }
+        const cleanupGroup = new Adw.PreferencesGroup({
+            title: _('Cleanup'),
         });
 
-        // load images only when opening the page for the first time
-        this.connect('map', () => {
-            if (historyFlowBox.get_first_child() === null) {
-                Utils.ext_log('History page will be drawn foor the first time. Loading images...');
-                file_names = Utils.list_files(downloadFolder);
-                load_files_thumbnails();
-            }
+        const keepDaysAdjustment = new Gtk.Adjustment({
+            lower: 0,
+            upper: 3650,
+            step_increment: 1,
         });
+        const keepDaysSpinButton = new Gtk.SpinButton({
+            valign: Gtk.Align.CENTER,
+            adjustment: keepDaysAdjustment,
+            climb_rate: 1,
+            digits: 0,
+        });
+        
+        settings.bind('keep-days', keepDaysSpinButton, 'value', Gio.SettingsBindFlags.DEFAULT);
+
+        const keepDaysRow = new Adw.ActionRow({
+            title: _('Days to keep images'),
+            subtitle: _('0 means keep forever'),
+            activatable_widget: keepDaysSpinButton,
+        });
+        keepDaysRow.add_suffix(keepDaysSpinButton);
+        cleanupGroup.add(keepDaysRow);
+
+        const cleanupButton = new Gtk.Button({
+            label: _('Clean up now'),
+            halign: Gtk.Align.CENTER,
+            css_classes: ['destructive-action'],
+            margin_top: 12,
+            margin_bottom: 12,
+        });
+        cleanupGroup.add(cleanupButton);
+
+        const estimatedSizeLabel = new Gtk.Label({
+            justify: Gtk.Justification.CENTER,
+            css_classes: ['dim-label'],
+        });
+
+        const updateEstimatedSizeLabel = () => {
+            const keepDays = settings.get_int('keep-days');
+            if (keepDays === 0) {
+                estimatedSizeLabel.label = _('Estimated maximum size: No limit');
+            } else {
+                const meanSize = Utils.getMeanImageSize(downloadFolder);
+                const estSize = meanSize * keepDays;
+                estimatedSizeLabel.label = _('Estimated maximum size: {0}').replace('{0}', Utils.formatSize(estSize));
+            }
+        };
+        updateEstimatedSizeLabel();
+        settings.connect('changed::keep-days', updateEstimatedSizeLabel);
+
+        cleanupGroup.add(estimatedSizeLabel);
+
+        const refreshHistory = () => {
+            // Clear current thumbnails
+            let child = historyFlowBox.get_first_child();
+            while (child !== null) {
+                historyFlowBox.remove(child);
+                child = historyFlowBox.get_first_child();
+            }
+
+            // Reload file names and thumbnails
+            file_names = Utils.list_files(downloadFolder);
+            load_files_thumbnails();
+            updateSizeLabel();
+            updateEstimatedSizeLabel();
+        };
+
+        cleanupButton.connect('clicked', () => {
+            Utils.deleteOldImages(settings);
+            refreshHistory();
+        });
+
+        this.add(cleanupGroup);
 
         const historyGroup = new Adw.PreferencesGroup({
             title: _('History'),
         });
 
         historyGroup.add(descriptionLabel);
-        historyGroup.add(historyScroll);
+        historyGroup.add(sizeLabel);
+        historyGroup.add(historyFlowBox);
+        historyGroup.add(loadMoreButton);
 
         this.add(historyGroup);
+
+        // load images only when opening the page for the first time
+        this.connect('map', () => {
+            updateSizeLabel();
+            updateEstimatedSizeLabel();
+            if (historyFlowBox.get_first_child() === null) {
+                Utils.ext_log('History page will be drawn for the first time. Loading images...');
+                file_names = Utils.list_files(downloadFolder);
+                load_files_thumbnails(4);
+            }
+        });
     }
 });
-

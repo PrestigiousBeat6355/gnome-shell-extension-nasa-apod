@@ -10,8 +10,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
-    
+    - name: Checkout code
+      run: |
+        git clone --branch "${GITHUB_REF#refs/tags/}" "https://github.com/${{ github.repository }}.git" .
+
     - name: Install npm dependencies
       run: npm install
 
@@ -38,17 +40,21 @@ jobs:
     - name: Generate extension pot
       run: make potfile
 
-    - name: Get release informations
+    - name: Create or update release
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
-        echo "release_subject=$(git tag -l --format='%(contents:subject)' ${GITHUB_REF/refs\/tags\//})" >> $GITHUB_ENV
-        git tag -l --format='%(contents:body)' ${GITHUB_REF/refs\/tags\//} > releaseBody.md
+        TAG_NAME="${GITHUB_REF#refs/tags/}"
+        RELEASE_TITLE="Version ${TAG_NAME#v}"
+        
+        TAG_SHA="$(gh api "repos/${{ github.repository }}/git/ref/tags/${TAG_NAME}" --jq '.object.sha')"
+        gh api "repos/${{ github.repository }}/git/tags/${TAG_SHA}" --jq '.message' | sed -e '1{/^Version [v0-9]/d}' -e '1{/^$/d}' > releaseBody.md
 
-    - name: Release
-      uses: ncipollo/release-action@v1
-      id: create_release
-      with:
-        artifacts: "nasa_apod@elinvention.ovh.zip,nasa_apod@elinvention.ovh.pot"
-        draft: false
-        prerelease: false
-        name: ${{ env.release_subject }}
-        bodyFile: releaseBody.md
+        if gh release view "${TAG_NAME}" >/dev/null 2>&1; then
+          gh release edit "${TAG_NAME}" --title "${RELEASE_TITLE}" --notes-file releaseBody.md
+          gh release upload "${TAG_NAME}" nasa_apod@elinvention.ovh.zip nasa_apod@elinvention.ovh.pot --clobber
+        else
+          gh release create "${TAG_NAME}" nasa_apod@elinvention.ovh.zip nasa_apod@elinvention.ovh.pot \
+            --title "${RELEASE_TITLE}" \
+            --notes-file releaseBody.md
+        fi
