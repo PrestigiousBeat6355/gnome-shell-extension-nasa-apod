@@ -8,7 +8,7 @@ import * as Utils from '../utils/utils.js';
 
 
 /** File extensions that GNOME can show as a background. */
-export const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
+export const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
 
 /**
  * A picture offered by a source. Every source converts its own answer to this
@@ -24,6 +24,7 @@ export const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
  * @property {string} [website] Page about the picture
  * @property {string} [url] Where to download the picture from
  * @property {string} [path] Set instead of url when the picture is already on disk
+ * @property {boolean} [anyWidth] Accept it even if it is narrower than the minimum
  * @property {number} [width] Width of the original, when the source tells it
  * @property {number} [height] Height of the original, when the source tells it
  */

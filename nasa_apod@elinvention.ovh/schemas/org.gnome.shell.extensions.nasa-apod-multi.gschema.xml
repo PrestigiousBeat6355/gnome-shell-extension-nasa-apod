@@ -160,7 +160,7 @@
 
     <key name="refused-pictures" type="as">
       <default>[]</default>
-      <summary>Ids of the pictures that turned out to be unsuitable once downloaded.</summary>
+      <summary>Addresses of the pictures that turned out to be unsuitable once downloaded.</summary>
       <description>Used not to download them again.</description>
     </key>
 

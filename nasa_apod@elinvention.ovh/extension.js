@@ -476,16 +476,19 @@ const NasaApodMultiIndicator = GObject.registerClass({
     async _tryPictures(pictures, hd, cancellable) {
         const landscapeOnly = this._settings.get_boolean('landscape-only');
         const minWidth = this._settings.get_int('min-width');
-        // A picture refused now may be fine after changing the settings
-        const refusedId = picture => `${landscapeOnly ? 'landscape' : 'any'} ${minWidth} ${picture.id}`;
         const refused = this._settings.get_strv('refused-pictures');
         const seen = this._settings.get_strv('seen-pictures');
 
         let attempts = 0;
         let missing;
         for (const picture of Picker.sortPictures(pictures, seen, this.data['id'])) {
-            const filter = {landscapeOnly, minWidth: hd || picture.path ? minWidth : 0};
-            if (refused.includes(refusedId(picture)) || !Picker.isSuitable(picture.width, picture.height, filter))
+            const filter = {
+                landscapeOnly,
+                minWidth: picture.path || hd && !picture.anyWidth ? minWidth : 0,
+            };
+            // A picture refused now may be fine after changing the settings
+            const refusedId = `${landscapeOnly ? 'landscape' : 'any'} ${filter.minWidth} ${picture.url}`;
+            if (refused.includes(refusedId) || !Picker.isSuitable(picture.width, picture.height, filter))
                 continue;
 
             let filename;
@@ -515,7 +518,7 @@ const NasaApodMultiIndicator = GObject.registerClass({
             }
 
             if (!picture.path) {
-                refused.push(refusedId(picture));
+                refused.push(refusedId);
                 this._settings.set_strv('refused-pictures', refused.slice(-MAX_REFUSED));
                 if (++attempts >= MAX_REFUSED_DOWNLOADS)
                     return false;
@@ -543,7 +546,8 @@ const NasaApodMultiIndicator = GObject.registerClass({
         const folder = Utils.getDownloadFolder(this._settings);
         const index = Library.loadIndex(folder);
         const downloaded = Object.keys(index).find(name => index[name].id === picture.id);
-        if (downloaded && (index[downloaded].hd || !hd) && GLib.file_test(folder + downloaded, GLib.FileTest.EXISTS)) {
+        if (downloaded && (index[downloaded].url === picture.url || index[downloaded].hd && !hd) &&
+            GLib.file_test(folder + downloaded, GLib.FileTest.EXISTS)) {
             Utils.ext_log(`${downloaded} already downloaded`);
             return isSuitable(await Utils.get_image_info(folder + downloaded)) ? folder + downloaded : null;
         }

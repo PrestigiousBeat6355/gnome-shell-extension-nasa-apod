@@ -48,6 +48,8 @@ export function parse(response, {hd, useThumbnail}) {
             credit: copyright ? `Copyright © ${copyright}` : undefined,
             website: http_url(entry['permalink']) ?? 'https://science.nasa.gov/apod/',
             url,
+            // YouTube has nothing wider than 1280 pixels, and the user asked for these
+            anyWidth: entry['media_type'] === 'video',
         };
     }).filter(picture => picture.url && picture.date);
 }

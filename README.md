@@ -71,7 +71,7 @@ The address can start with `https://`, `http://` or `file:///`. Only the address
 ```
 
 A plain list (`[...]`) works too, also of addresses only: `["https://example.com/a.jpg", "https://example.com/b.jpg"]`.
-JPEG, PNG and WebP pictures are supported.
+JPEG, PNG, WebP and GIF pictures are supported.
 
 ## Merging the updates of the original
 
@@ -81,6 +81,10 @@ The code stays in the folder `nasa_apod@elinvention.ovh/`, like in the original,
 git remote add upstream https://github.com/Elinvention/gnome-shell-extension-nasa-apod.git
 git fetch upstream && git merge upstream/main
 ```
+
+Most of the updates merge by themselves. `extension.js` is the file most likely to conflict, because choosing and
+downloading pictures was rewritten. On GitHub, *Sync fork* is safe for the `main` branch; on `multi-source` never
+press *Discard commits*, because it deletes these changes.
 
 What follows is the README of the original extension.
 

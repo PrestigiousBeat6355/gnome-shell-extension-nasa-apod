@@ -14,7 +14,7 @@ export default class Timer {
     static remove(name) {
         if (Timer.timeouts[name] !== undefined) {
             GLib.Source.remove(Timer.timeouts[name]);
-            Timer.timeouts[name] = undefined;
+            delete Timer.timeouts[name];
         }
     }
 
