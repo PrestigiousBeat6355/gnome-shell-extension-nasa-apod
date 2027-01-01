@@ -11,12 +11,13 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 
 const Resolutions = [
     'hd',
-    'low-res',
+    'lowres',
 ];
 
 
-export const NetworkPage = GObject.registerClass(
-class NasaApodNetworkPage extends Adw.PreferencesPage {
+export const NetworkPage = GObject.registerClass({
+    GTypeName: 'NasaApodMultiNetworkPage',
+}, class NasaApodNetworkPage extends Adw.PreferencesPage {
     constructor(settings) {
         super({
             title: _('Network'),

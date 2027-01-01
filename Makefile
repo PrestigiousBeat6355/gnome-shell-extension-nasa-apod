@@ -1,4 +1,6 @@
-UUID = nasa_apod@elinvention.ovh
+UUID = nasa-apod-multi@prestigiousbeat6355.github.io
+# Same folder as the original extension, to merge its updates easily
+SRC = nasa_apod@elinvention.ovh
 BUNDLE_PATH = $(UUID).zip
 POT_PATH = $(UUID).pot
 
@@ -18,10 +20,11 @@ disable:
 
 build:
 	rm -f $(BUNDLE_PATH)
-	cd $(UUID); \
+	cd $(SRC); \
 	gnome-extensions pack --force --podir=locale \
 	                      --extra-source=preferences/ \
 	                      --extra-source=icons/ \
+	                      --extra-source=sources/ \
 	                      --extra-source=utils/; \
 	mv $(UUID).shell-extension.zip ../$(BUNDLE_PATH)
 
@@ -34,13 +37,14 @@ potfile: $(POT_PATH)
 release: eslint clean build potfile
 
 $(POT_PATH):
-	xgettext -L JavaScript -k_ -kN_ --package-name "NASA APOD Wallpaper Changer" --from-code UTF-8 --no-wrap -o $(POT_PATH) $(UUID)/*.js
-	xgettext -L JavaScript -j -o $(POT_PATH) --from-code UTF-8 --no-wrap $(UUID)/preferences/*.js
-	xgettext -L JavaScript -j -o $(POT_PATH) --from-code UTF-8 --no-wrap $(UUID)/utils/*.js
-	xgettext -j -o $(POT_PATH) --from-code UTF-8 --no-wrap $(UUID)/schemas/*.xml
+	xgettext -L JavaScript -k_ -kN_ --package-name "NASA APOD Multi" --from-code UTF-8 --no-wrap -o $(POT_PATH) $(SRC)/*.js
+	xgettext -L JavaScript -j -o $(POT_PATH) --from-code UTF-8 --no-wrap $(SRC)/preferences/*.js
+	xgettext -L JavaScript -j -o $(POT_PATH) --from-code UTF-8 --no-wrap $(SRC)/utils/*.js
+	xgettext -L JavaScript -j -o $(POT_PATH) --from-code UTF-8 --no-wrap $(SRC)/sources/*.js
+	xgettext -j -o $(POT_PATH) --from-code UTF-8 --no-wrap $(SRC)/schemas/*.xml
 
 eslint:
-	npx eslint -c eslint.config.js $(UUID)
+	npx eslint -c eslint.config.js $(SRC)
 
 shexli: build
 	@if command -v shexli >/dev/null 2>&1; then \

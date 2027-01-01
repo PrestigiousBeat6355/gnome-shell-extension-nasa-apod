@@ -6,8 +6,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: 47\n"
-"Report-Msgid-Bugs-To: "
-"POT-Creation-Date: 2025-12-15 22:12+0000\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2027-01-01 16:29+0000\n"
 "PO-Revision-Date: 2025-12-28 19:59+0530\n"
 "Last-Translator: ઉશ્કાયેરેલી અદાલત ૬૫૫ <crazycourt651@gmail.com>\n"
 "Language-Team: ગુજરાતી <gu@li.org>\n"
@@ -17,190 +17,160 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: Gtranslator 49.0\n"
 
-#: nasa_apod@elinvention.ovh/extension.js:66
-msgid "No picture for today 😞. Please visit NASA APOD website."
-msgstr "આજ માટે કોઇ ચિત્ર નથી 😞. કૃપા કરીને NASA APOD વેબસાઇટની મુલાકાત લો."
+#: nasa_apod@elinvention.ovh/extension.js:73
+msgid "Too many requests. Please try again later."
+msgstr "ઘણી બધી વિનંતીઓ થઈ ગઈ. કૃપા કરીને થોડી વાર પછી ફરી પ્રયાસ કરો."
 
-#: nasa_apod@elinvention.ovh/extension.js:69
-msgid "You can enable YouTube thumbnail download in the settings."
-msgstr "તમે સેટિંગ્સમાં YouTube થંબનેલ ડાઉનલોડ સક્ષમ કરી શકો છો."
-
-#: nasa_apod@elinvention.ovh/extension.js:96
-#: nasa_apod@elinvention.ovh/extension.js:134
-msgid "NASA APOD website"
-msgstr "NASA APOD વેબસાઇટ"
-
-#: nasa_apod@elinvention.ovh/extension.js:97
-msgid "Get an API key"
-msgstr "API કી મેળવો"
-
-#: nasa_apod@elinvention.ovh/extension.js:98
-#: nasa_apod@elinvention.ovh/extension.js:100
-#: nasa_apod@elinvention.ovh/extension.js:149
-msgid "Settings"
-msgstr "સુયોજનો"
-
-#: nasa_apod@elinvention.ovh/extension.js:99
-msgid "Retry"
-msgstr "ફરી પ્રયાસ કરો"
-
-#: nasa_apod@elinvention.ovh/extension.js:120
-msgid "No title available"
-msgstr "કોઈ શીર્ષક ઉપલબ્ધ નથી"
-
-#: nasa_apod@elinvention.ovh/extension.js:124
-msgid "No description available"
-msgstr "કોઈ વર્ણન ઉપલબ્ધ નથી"
-
-#: nasa_apod@elinvention.ovh/extension.js:130
-msgid "No copyright information available"
-msgstr "કોઈ કોપીરાઈટ માહિતી ઉપલબ્ધ નથી"
-
-#: nasa_apod@elinvention.ovh/extension.js:137
-#: nasa_apod@elinvention.ovh/extension.js:265
-msgid "No refresh scheduled"
-msgstr "કોઈ રિફ્રેશ શેડ્યૂલ કરેલ નથી"
-
-#: nasa_apod@elinvention.ovh/extension.js:140
-msgid "Open Wallpaper Folder"
-msgstr "વૉલપેપર ફોલ્ડર ખોલો"
-
-#: nasa_apod@elinvention.ovh/extension.js:143
-msgid "Set Wallpaper"
-msgstr "વૉલપેપર ગોઠવો"
-
-#: nasa_apod@elinvention.ovh/extension.js:146
-#: nasa_apod@elinvention.ovh/extension.js:230
-msgid "Refresh"
-msgstr "અધ્યતન કરો"
-
-#: nasa_apod@elinvention.ovh/extension.js:216
-msgid "Refreshing..."
-msgstr "અધ્યતન થઇ રહ્યું છે"
-
-#: nasa_apod@elinvention.ovh/extension.js:219
-msgid "Network unavailable"
-msgstr "નેટવર્ક અનુપલબ્ધ"
-
-#: nasa_apod@elinvention.ovh/extension.js:222
-msgid "Wait 10 seconds..."
-msgstr "૧૦ સેકન્ડ રાહ જુઓ..."
-
-#: nasa_apod@elinvention.ovh/extension.js:228
-msgid "Unpin and Refresh"
-msgstr "અનપિન કરો અને અધ્યતન કરો"
-
-#: nasa_apod@elinvention.ovh/extension.js:232
-msgid " (metered network)"
-msgstr "(મીટર કરેલ નેટવર્ક)"
-
-#: nasa_apod@elinvention.ovh/extension.js:246
-msgid ""
-"Here will be displayed an explanation of the current NASA's APOD wallpaper. "
-"Please press refresh to download a new wallpaper along with the explanation."
-msgstr ""
-"અહીં નાસાના વર્તમાન APOD વૉલપેપરની સમજૂતી પ્રદર્શિત કરવામાં આવશે. સમજૂતી સાથે નવું "
-"વૉલપેપર ડાઉનલોડ કરવા માટે કૃપા કરીને અધ્યતન કરો દબાવો."
-
-#: nasa_apod@elinvention.ovh/extension.js:276
-msgid "Next refresh: {0}"
-msgstr "આગામી રિફ્રેશ: {0}"
-
-#: nasa_apod@elinvention.ovh/extension.js:279
-msgid "Next refresh in less than a minute"
-msgstr "આગામી એક મિનિટથી ઓછા સમયમાં અધ્યતન થશે"
-
-#: nasa_apod@elinvention.ovh/extension.js:353
-msgid "Pending refresh"
-msgstr "અધ્યતન કરવાનું બાકી"
-
-#: nasa_apod@elinvention.ovh/extension.js:385
-msgid "Invalid NASA API key (error 403)"
-msgstr "અમાન્ય NASA API કી (ભૂલ 403)"
-
-#: nasa_apod@elinvention.ovh/extension.js:386
-msgid "Check that your key is correct or use the default key."
-msgstr "તપાસો કે તમારી ચાવી(Key)સાચી છે અથવા મુળભૂત ચાવીનો ઉપયોગ કરો."
-
-#: nasa_apod@elinvention.ovh/extension.js:393
+#: nasa_apod@elinvention.ovh/extension.js:75
 msgid "Network error"
 msgstr "નેટવર્ક ભૂલ"
 
-#: nasa_apod@elinvention.ovh/extension.js:394
-#: nasa_apod@elinvention.ovh/extension.js:539
+#: nasa_apod@elinvention.ovh/extension.js:76
 msgid "HTTP status code {0}."
 msgstr "HTTP સ્ટેટસ કોડ {0}."
 
-#: nasa_apod@elinvention.ovh/extension.js:402
+#: nasa_apod@elinvention.ovh/extension.js:116
+msgid "Retry"
+msgstr "ફરી પ્રયાસ કરો"
+
+#: nasa_apod@elinvention.ovh/extension.js:117
+#: nasa_apod@elinvention.ovh/extension.js:168
+msgid "Settings"
+msgstr "સુયોજનો"
+
+#: nasa_apod@elinvention.ovh/extension.js:139
+msgid "No title available"
+msgstr "કોઈ શીર્ષક ઉપલબ્ધ નથી"
+
+#: nasa_apod@elinvention.ovh/extension.js:143
+msgid "No description available"
+msgstr "કોઈ વર્ણન ઉપલબ્ધ નથી"
+
+#: nasa_apod@elinvention.ovh/extension.js:149
+msgid "No copyright information available"
+msgstr "કોઈ કોપીરાઈટ માહિતી ઉપલબ્ધ નથી"
+
+#: nasa_apod@elinvention.ovh/extension.js:156
+#: nasa_apod@elinvention.ovh/extension.js:300
+msgid "No refresh scheduled"
+msgstr "કોઈ રિફ્રેશ શેડ્યૂલ કરેલ નથી"
+
+#: nasa_apod@elinvention.ovh/extension.js:159
+msgid "Open Wallpaper Folder"
+msgstr "વૉલપેપર ફોલ્ડર ખોલો"
+
+#: nasa_apod@elinvention.ovh/extension.js:162
+msgid "Set Wallpaper"
+msgstr "વૉલપેપર ગોઠવો"
+
+#: nasa_apod@elinvention.ovh/extension.js:165
+#: nasa_apod@elinvention.ovh/extension.js:255
+msgid "Refresh"
+msgstr "અધ્યતન કરો"
+
+#: nasa_apod@elinvention.ovh/extension.js:241
+msgid "Refreshing..."
+msgstr "અધ્યતન થઇ રહ્યું છે"
+
+#: nasa_apod@elinvention.ovh/extension.js:244
+msgid "Network unavailable"
+msgstr "નેટવર્ક અનુપલબ્ધ"
+
+#: nasa_apod@elinvention.ovh/extension.js:247
+msgid "Wait 10 seconds..."
+msgstr "૧૦ સેકન્ડ રાહ જુઓ..."
+
+#: nasa_apod@elinvention.ovh/extension.js:253
+msgid "Unpin and Refresh"
+msgstr "અનપિન કરો અને અધ્યતન કરો"
+
+#: nasa_apod@elinvention.ovh/extension.js:257
+msgid " (metered network)"
+msgstr "(મીટર કરેલ નેટવર્ક)"
+
+#: nasa_apod@elinvention.ovh/extension.js:267
+msgid "Here will be displayed an explanation of the current wallpaper. Please press refresh to get a new wallpaper along with the explanation."
+msgstr "અહીં હાલના વૉલપેપરની સમજૂતી દેખાશે. સમજૂતી સાથે નવું વૉલપેપર મેળવવા માટે રિફ્રેશ દબાવો."
+
+#: nasa_apod@elinvention.ovh/extension.js:284
+msgid "Open website: {0}"
+msgstr "વેબસાઇટ ખોલો: {0}"
+
+#: nasa_apod@elinvention.ovh/extension.js:310
+msgid "Next refresh: {0}"
+msgstr "આગામી રિફ્રેશ: {0}"
+
+#: nasa_apod@elinvention.ovh/extension.js:313
+msgid "Next refresh in less than a minute"
+msgstr "આગામી એક મિનિટથી ઓછા સમયમાં અધ્યતન થશે"
+
+#: nasa_apod@elinvention.ovh/extension.js:397
+msgid "Pending refresh"
+msgstr "અધ્યતન કરવાનું બાકી"
+
+#: nasa_apod@elinvention.ovh/extension.js:411
 msgid "Generic error"
 msgstr "સામાન્ય ભૂલ"
 
-#: nasa_apod@elinvention.ovh/extension.js:414
-msgid "Over rate limit (error 429)"
-msgstr "દર મર્યાદાથી વધુ (ભૂલ 429)"
+#: nasa_apod@elinvention.ovh/extension.js:425
+msgid "The answer is not a JSON document."
+msgstr "જવાબ JSON દસ્તાવેજ નથી."
 
-#: nasa_apod@elinvention.ovh/extension.js:415
-msgid ""
-"Get your API key at https://api.nasa.gov/ to have 1000 requests per hour "
-"just for you."
-msgstr ""
-"ફક્ત તમારા માટે કલાક દીઠ ૧૦૦૦ વિનંતીઓ મેળવવા માટે https://api.nasa.gov/ પર તમારી "
-"API ચાવી(Key) મેળવો."
+#: nasa_apod@elinvention.ovh/extension.js
+msgid "No source to use"
+msgstr "વાપરવા માટે કોઈ સ્રોત નથી"
 
-#: nasa_apod@elinvention.ovh/extension.js:520
+#: nasa_apod@elinvention.ovh/extension.js:426
+msgid "Turn on at least one source of pictures in the settings."
+msgstr "સેટિંગ્સમાં ચિત્રોનો ઓછામાં ઓછો એક સ્રોત ચાલુ કરો."
+
+#: nasa_apod@elinvention.ovh/extension.js:452
+msgid "no new picture of the wanted size"
+msgstr "જોઈતા માપનું કોઈ નવું ચિત્ર નથી"
+
+#: nasa_apod@elinvention.ovh/extension.js:462
+msgid "No new picture found"
+msgstr "કોઈ નવું ચિત્ર મળ્યું નથી"
+
+#: nasa_apod@elinvention.ovh/extension.js:569
 msgid "Download {0} done"
 msgstr "ડાઉનલોડ {0} પૂર્ણ"
 
-#: nasa_apod@elinvention.ovh/extension.js:538
-msgid "Couldn't fetch image from {0}"
-msgstr "{0} પરથી છબી મેળવી શકાઈ નથી"
-
 #: nasa_apod@elinvention.ovh/preferences/aboutPage.js:15
-#: nasa_apod@elinvention.ovh/preferences/aboutPage.js:25
 msgid "About"
 msgstr "વિશે"
 
-#: nasa_apod@elinvention.ovh/preferences/aboutPage.js:45
+#: nasa_apod@elinvention.ovh/preferences/aboutPage.js:29
+msgid "Change your wallpaper with pictures from many sources"
+msgstr "અનેક સ્રોતોનાં ચિત્રોથી તમારું વૉલપેપર બદલો"
+
+#: nasa_apod@elinvention.ovh/preferences/aboutPage.js:35
 msgid "version:"
 msgstr "આવૃત્તિ:"
 
-#: nasa_apod@elinvention.ovh/preferences/aboutPage.js:53
-msgid "Change your wallpaper daily to the NASA's astronomy picture of the day"
-msgstr "તમારા વૉલપેપરને દરરોજ નાસાના 'એસ્ટ્રોનોમી પિક્ચર ઓફ ધ ડે' (APOD) સાથે બદલો"
-
-#: nasa_apod@elinvention.ovh/preferences/aboutPage.js:61
+#: nasa_apod@elinvention.ovh/preferences/aboutPage.js:43
 msgid "Extension's GitHub Webpage"
 msgstr "એક્સ્ટેંશનનું GitHub વેબપેજ"
 
-#: nasa_apod@elinvention.ovh/preferences/aboutPage.js:68
-msgid "Issue Tracker"
-msgstr "ઈશ્યુ ટ્રેકર"
+#: nasa_apod@elinvention.ovh/preferences/aboutPage.js:50
+msgid "Original extension"
+msgstr "મૂળ એક્સ્ટેંશન"
 
-#: nasa_apod@elinvention.ovh/preferences/aboutPage.js:75
-msgid "Changelog"
-msgstr "ચેન્જલોગ"
+#: nasa_apod@elinvention.ovh/preferences/aboutPage.js:58
+msgid "Modified version of NASA APOD Wallpaper Changer by {0}"
+msgstr "{0} ના NASA APOD Wallpaper Changer ની સુધારેલી આવૃત્તિ"
 
-#: nasa_apod@elinvention.ovh/preferences/aboutPage.js:83
-msgid "Brought to you by:"
-msgstr "તમારા માટે પ્રસ્તુતકર્તા:"
-
-#: nasa_apod@elinvention.ovh/preferences/aboutPage.js:91
+#: nasa_apod@elinvention.ovh/preferences/aboutPage.js:64
 msgid ""
 "<span size=\"small\">This program comes with ABSOLUTELY NO WARRANTY.\n"
-"See the <a href=\"https://www.gnu.org/licenses/old-licenses/"
-"gpl-2.0.html\">GNU General Public License, version 3 or later</a> for "
-"details</span>"
-msgstr ""
-"<span size=\\\"small\\\">આ પ્રોગ્રામ સંપૂર્ણપણે કોઈ વૉરંટી વગર આવે છે.\\nવિગતો માટે <a "
-"href=\\\"https://www.gnu.org/licenses/old-licenses/gpl-2.0.html\\\">GNU જનરલ "
-"પબ્લિક લાયસન્સ, આવૃત્તિ ૩ અથવા પછીની</a> જુઓ</span>"
+"See the <a href=\"https://www.gnu.org/licenses/old-licenses/gpl-2.0.html\">GNU General Public License, version 3 or later</a> for details</span>"
+msgstr "<span size=\\\"small\\\">આ પ્રોગ્રામ સંપૂર્ણપણે કોઈ વૉરંટી વગર આવે છે.\\nવિગતો માટે <a href=\\\"https://www.gnu.org/licenses/old-licenses/gpl-2.0.html\\\">GNU જનરલ પબ્લિક લાયસન્સ, આવૃત્તિ ૩ અથવા પછીની</a> જુઓ</span>"
 
 #: nasa_apod@elinvention.ovh/preferences/generalPage.js:22
 msgid "Choose download folder"
 msgstr "ડાઉનલોડ ફોલ્ડર પસંદ કરો"
 
 #: nasa_apod@elinvention.ovh/preferences/generalPage.js:27
-#: nasa_apod@elinvention.ovh/preferences/networkPage.js:88
 msgid "Cancel"
 msgstr "રદ કરો"
 
@@ -256,231 +226,495 @@ msgstr "તેને દૂર કરવા માટે ફક્ત માઉ�
 msgid "Background"
 msgstr "બેકગ્રાઉન્ડ"
 
-#: nasa_apod@elinvention.ovh/preferences/generalPage.js:151
+#: nasa_apod@elinvention.ovh/preferences/generalPage.js:144
 msgid "Set background image:"
-msgstr ""
-"બેકગ્રાઉન્ડ છબી સેટ કરો:છબી મોનિટર રિઝોલ્યુશન સાથે કેવી રીતે અનુકૂલિત થાય તે સેટ કરો"
+msgstr "બેકગ્રાઉન્ડ છબી સેટ કરો:છબી મોનિટર રિઝોલ્યુશન સાથે કેવી રીતે અનુકૂલિત થાય તે સેટ કરો"
 
-#: nasa_apod@elinvention.ovh/preferences/generalPage.js:152
+#: nasa_apod@elinvention.ovh/preferences/generalPage.js:145
 msgid "Set how the image is adapted to the monitor resolution"
 msgstr "છબી મોનિટર રિઝોલ્યુશન સાથે કેવી રીતે અનુકૂલિત થાય તે સેટ કરો"
 
-#: nasa_apod@elinvention.ovh/preferences/generalPage.js:159
+#: nasa_apod@elinvention.ovh/preferences/generalPage.js:152
 msgid "Download folder"
 msgstr "ડાઉનલોડ ફોલ્ડર"
 
-#: nasa_apod@elinvention.ovh/preferences/generalPage.js:174
+#: nasa_apod@elinvention.ovh/preferences/generalPage.js:167
 msgid "Download thumbnail from YouTube for videos"
 msgstr "વિડિઓઝ માટે YouTube પરથી થંબનેલ ડાઉનલોડ કરો"
 
-#: nasa_apod@elinvention.ovh/preferences/generalPage.js:175
-msgid ""
-"If the APOD is a YouTube video, download and use its thumbnail as wallpaper"
-msgstr ""
-"જો APOD એ YouTube વિડિઓ હોય, તો તેની થંબનેલ ડાઉનલોડ કરો અને વૉલપેપર તરીકે ઉપયોગ કરો"
+#: nasa_apod@elinvention.ovh/preferences/generalPage.js:168
+msgid "If the APOD is a video, use a still image of it. Otherwise videos are skipped."
+msgstr "જો APOD વિડિઓ હોય, તો તેનું સ્થિર ચિત્ર વાપરો. નહીંતર વિડિઓ છોડી દેવાય છે."
 
-#: nasa_apod@elinvention.ovh/preferences/historyPage.js:62
-#: nasa_apod@elinvention.ovh/preferences/historyPage.js:163
+#: nasa_apod@elinvention.ovh/preferences/historyPage.js:70
+#: nasa_apod@elinvention.ovh/preferences/historyPage.js:250
 msgid "History"
 msgstr "ઈતિહાસ"
 
-#: nasa_apod@elinvention.ovh/preferences/historyPage.js:70
+#: nasa_apod@elinvention.ovh/preferences/historyPage.js:78
 msgid ""
 "You can pin a background by selecting it.\n"
 "A pinned background won't be replaced by newer ones."
-msgstr ""
-"તમે બેકગ્રાઉન્ડને પસંદ કરીને પિન કરી શકો છો.\\nપિન કરેલ બેકગ્રાઉન્ડ નવા દ્વારા બદલવામાં "
-"આવશે નહીં."
+msgstr "તમે બેકગ્રાઉન્ડને પસંદ કરીને પિન કરી શકો છો.\\nપિન કરેલ બેકગ્રાઉન્ડ નવા દ્વારા બદલવામાં આવશે નહીં."
 
-#: nasa_apod@elinvention.ovh/preferences/networkPage.js:41
-msgid "Remove"
-msgstr "દૂર કરો"
+#: nasa_apod@elinvention.ovh/preferences/historyPage.js:93
+msgid "Total download size: {0}"
+msgstr "ડાઉનલોડનું કુલ કદ: {0}"
 
-#: nasa_apod@elinvention.ovh/preferences/networkPage.js:59
-msgid "Add NASA APOD API key"
-msgstr "NASA APOD API ચાવી(Key) ઉમેરો"
+#: nasa_apod@elinvention.ovh/preferences/historyPage.js:114
+msgid "Load More"
+msgstr "વધુ લોડ કરો"
 
-#: nasa_apod@elinvention.ovh/preferences/networkPage.js:71
-msgid "The entered API key is not valid."
-msgstr "દાખલ કરેલ API કી માન્ય નથી."
+#: nasa_apod@elinvention.ovh/preferences/historyPage.js:173
+msgid "Cleanup"
+msgstr "સફાઈ"
 
-#: nasa_apod@elinvention.ovh/preferences/networkPage.js:78
-msgid "The API key has to be 40 characters long."
-msgstr "API કી ૪૦ અક્ષર લાંબી હોવી જોઈએ."
+#: nasa_apod@elinvention.ovh/preferences/historyPage.js:191
+msgid "Days to keep images"
+msgstr "છબીઓ કેટલા દિવસ રાખવી"
 
-#: nasa_apod@elinvention.ovh/preferences/networkPage.js:87
-#: nasa_apod@elinvention.ovh/preferences/networkPage.js:189
-msgid "Add"
-msgstr "ઉમેરો"
+#: nasa_apod@elinvention.ovh/preferences/historyPage.js:192
+msgid "0 means keep forever. Only the pictures downloaded by this extension are deleted."
+msgstr "0 એટલે કાયમ રાખો. ફક્ત આ એક્સ્ટેંશને ડાઉનલોડ કરેલાં ચિત્રો જ કાઢી નંખાય છે."
 
-#: nasa_apod@elinvention.ovh/preferences/networkPage.js:113
+#: nasa_apod@elinvention.ovh/preferences/historyPage.js:199
+msgid "Clean up now"
+msgstr "હમણાં સાફ કરો"
+
+#: nasa_apod@elinvention.ovh/preferences/historyPage.js:215
+msgid "Estimated maximum size: No limit"
+msgstr "અંદાજિત મહત્તમ કદ: કોઈ મર્યાદા નથી"
+
+#: nasa_apod@elinvention.ovh/preferences/historyPage.js:219
+msgid "Estimated maximum size: {0}"
+msgstr "અંદાજિત મહત્તમ કદ: {0}"
+
+#: nasa_apod@elinvention.ovh/preferences/networkPage.js:22
 msgid "Network"
 msgstr "નેટવર્ક"
 
-#: nasa_apod@elinvention.ovh/preferences/networkPage.js:123
+#: nasa_apod@elinvention.ovh/preferences/networkPage.js:32
 msgid "Network Usage"
 msgstr "નેટવર્ક વપરાશ"
 
-#: nasa_apod@elinvention.ovh/preferences/networkPage.js:128
+#: nasa_apod@elinvention.ovh/preferences/networkPage.js:37
 msgid "HD version"
 msgstr "HD આવૃત્તિ"
 
-#: nasa_apod@elinvention.ovh/preferences/networkPage.js:129
+#: nasa_apod@elinvention.ovh/preferences/networkPage.js:38
 msgid "Low resolution version"
 msgstr "લો-રિઝોલ્યુશન આવૃત્તિ"
 
-#: nasa_apod@elinvention.ovh/preferences/networkPage.js:132
+#: nasa_apod@elinvention.ovh/preferences/networkPage.js:41
 msgid "Image resolution:"
 msgstr "છબી રિઝોલ્યુશન:"
 
-#: nasa_apod@elinvention.ovh/preferences/networkPage.js:133
+#: nasa_apod@elinvention.ovh/preferences/networkPage.js:42
 msgid "Image resolution for non metered connections"
 msgstr "મીટર ન કરેલા કનેક્શન માટે છબી રિઝોલ્યુશન"
 
-#: nasa_apod@elinvention.ovh/preferences/networkPage.js:140
+#: nasa_apod@elinvention.ovh/preferences/networkPage.js:49
 msgid "Image resolution on metered networks:"
 msgstr "મીટર કરેલા નેટવર્ક પર છબી રિઝોલ્યુશન:"
 
-#: nasa_apod@elinvention.ovh/preferences/networkPage.js:141
+#: nasa_apod@elinvention.ovh/preferences/networkPage.js:50
 msgid "Image resolution for metered connections"
 msgstr "મીટર કરેલા કનેક્શન માટે છબી રિઝોલ્યુશન"
 
-#: nasa_apod@elinvention.ovh/preferences/networkPage.js:152
+#: nasa_apod@elinvention.ovh/preferences/networkPage.js:61
 msgid "Automatic refresh on metered networks:"
 msgstr "મીટર કરેલા નેટવર્ક પર આપમેળે અધ્યતન કરો:"
 
-#: nasa_apod@elinvention.ovh/preferences/networkPage.js:166
-msgid "API keys"
-msgstr "API કી"
+#: nasa_apod@elinvention.ovh/preferences/sourcesPage.js:41
+msgid "Sources"
+msgstr "સ્રોત"
 
-#: nasa_apod@elinvention.ovh/preferences/networkPage.js:171
-msgid ""
-"API keys can be obtained from the <a href=\"https://api.nasa.gov/"
-"index.html#apply-for-an-api-key\">NASA APOD website</a>.\n"
-"Each key is limited to 1000 requests per hour, and hence you may not be able "
-"to refresh with the default keys."
-msgstr ""
-"API કી <a href=\\\"https://api.nasa.gov/index.html#apply-for-an-api-key\\"
-"\">NASA APOD વેબસાઇટ</a> પરથી મેળવી શકાય છે.\\nદરેક કી પ્રતિ કલાક ૧૦૦૦ વિનંતીઓ સુધી "
-"મર્યાદિત છે, અને તેથી તમે ડિફોલ્ટ કી સાથે રિફ્રેશ કરી શકશો નહીં."
+#: nasa_apod@elinvention.ovh/preferences/sourcesPage.js:55
+msgid "Sources of pictures"
+msgstr "ચિત્રોના સ્રોત"
 
-#: nasa_apod@elinvention.ovh/preferences/networkPage.js:193
-msgid "Default"
-msgstr "મૂળભૂત"
+#: nasa_apod@elinvention.ovh/preferences/sourcesPage.js:56
+msgid "Turn on the sources you like and use the arrows to sort them"
+msgstr "ગમતા સ્રોત ચાલુ કરો અને તીર વડે તેમનો ક્રમ ગોઠવો"
 
-#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod.gschema.xml:11
+#: nasa_apod@elinvention.ovh/preferences/sourcesPage.js:76
+msgid "Not used until you set it below"
+msgstr "નીચે ગોઠવશો નહીં ત્યાં સુધી વપરાશે નહીં"
+
+#: nasa_apod@elinvention.ovh/preferences/sourcesPage.js:91
+msgid "Move up"
+msgstr "ઉપર ખસેડો"
+
+#: nasa_apod@elinvention.ovh/preferences/sourcesPage.js:92
+msgid "Move down"
+msgstr "નીચે ખસેડો"
+
+#: nasa_apod@elinvention.ovh/preferences/sourcesPage.js:113
+msgid "My own pictures"
+msgstr "મારાં પોતાનાં ચિત્રો"
+
+#: nasa_apod@elinvention.ovh/preferences/sourcesPage.js:119
+#: nasa_apod@elinvention.ovh/sources/index.js:41
+msgid "My folder"
+msgstr "મારું ફોલ્ડર"
+
+#: nasa_apod@elinvention.ovh/preferences/sourcesPage.js:121
+msgid "Forget this folder"
+msgstr "આ ફોલ્ડર ભૂલી જાઓ"
+
+#: nasa_apod@elinvention.ovh/preferences/sourcesPage.js:124
+msgid "Choose…"
+msgstr "પસંદ કરો…"
+
+#: nasa_apod@elinvention.ovh/preferences/sourcesPage.js:135
+msgid "The files in it are never changed or deleted"
+msgstr "તેની ફાઇલો ક્યારેય બદલાતી કે કાઢી નંખાતી નથી"
+
+#: nasa_apod@elinvention.ovh/preferences/sourcesPage.js:143
+msgid "Address of a JSON list of pictures (https://…)"
+msgstr "ચિત્રોની JSON યાદીનું સરનામું (https://…)"
+
+#: nasa_apod@elinvention.ovh/preferences/sourcesPage.js:161
+msgid "Choose the folder with your pictures"
+msgstr "તમારાં ચિત્રોવાળું ફોલ્ડર પસંદ કરો"
+
+#: nasa_apod@elinvention.ovh/preferences/sourcesPage.js:183
+msgid "Change of picture"
+msgstr "ચિત્ર બદલવું"
+
+#: nasa_apod@elinvention.ovh/preferences/sourcesPage.js:188
+msgid "Next source"
+msgstr "આગામી સ્રોત"
+
+#: nasa_apod@elinvention.ovh/preferences/sourcesPage.js:189
+msgid "Random"
+msgstr "રેન્ડમ"
+
+#: nasa_apod@elinvention.ovh/preferences/sourcesPage.js:189
+msgid "One after the other"
+msgstr "એક પછી એક"
+
+#: nasa_apod@elinvention.ovh/preferences/sourcesPage.js:194
+msgid "If the chosen source has nothing suitable, the others are tried in the order above"
+msgstr "પસંદ થયેલા સ્રોતમાં યોગ્ય ચિત્ર ન હોય, તો બાકીના સ્રોત ઉપરના ક્રમમાં અજમાવાય છે"
+
+#: nasa_apod@elinvention.ovh/preferences/sourcesPage.js:195
+msgid "The sources are used in the order above"
+msgstr "સ્રોત ઉપરના ક્રમમાં વપરાય છે"
+
+#: nasa_apod@elinvention.ovh/preferences/sourcesPage.js:205
+msgid "Hours between two pictures"
+msgstr "બે ચિત્રો વચ્ચેના કલાક"
+
+#: nasa_apod@elinvention.ovh/preferences/sourcesPage.js:212
+msgid "Shape and size"
+msgstr "આકાર અને માપ"
+
+#: nasa_apod@elinvention.ovh/preferences/sourcesPage.js:213
+msgid "Pictures that are not suitable are skipped"
+msgstr "યોગ્ય ન હોય તેવાં ચિત્રો છોડી દેવાય છે"
+
+#: nasa_apod@elinvention.ovh/preferences/sourcesPage.js:218
+msgid "Only landscape pictures"
+msgstr "ફક્ત આડાં ચિત્રો"
+
+#: nasa_apod@elinvention.ovh/preferences/sourcesPage.js:219
+msgid "Skip the pictures that are taller than wide"
+msgstr "પહોળાઈ કરતાં વધુ ઊંચાં ચિત્રો છોડી દો"
+
+#: nasa_apod@elinvention.ovh/preferences/sourcesPage.js:228
+msgid "Minimum width"
+msgstr "ઓછામાં ઓછી પહોળાઈ"
+
+#: nasa_apod@elinvention.ovh/preferences/sourcesPage.js:229
+msgid "Ignored for the low resolution versions chosen in the Network page"
+msgstr "નેટવર્ક પાના પર પસંદ કરેલી લો-રિઝોલ્યુશન આવૃત્તિ માટે લાગુ પડતું નથી"
+
+#: nasa_apod@elinvention.ovh/preferences/sourcesPage.js:231
+msgid "Any"
+msgstr "કોઈપણ"
+
+#: nasa_apod@elinvention.ovh/preferences/sourcesPage.js:232
+msgid "{0} pixels"
+msgstr "{0} પિક્સેલ"
+
+#: nasa_apod@elinvention.ovh/sources/index.js:26
+msgid "NASA picture of the day"
+msgstr "NASA નું આજનું ચિત્ર"
+
+#: nasa_apod@elinvention.ovh/sources/index.js:31
+msgid "Bing daily picture"
+msgstr "Bing નું આજનું ચિત્ર"
+
+#: nasa_apod@elinvention.ovh/sources/index.js:36
+msgid "Wikimedia Commons picture of the day"
+msgstr "Wikimedia Commons નું આજનું ચિત્ર"
+
+#: nasa_apod@elinvention.ovh/sources/index.js:47
+msgid "Custom JSON"
+msgstr "કસ્ટમ JSON"
+
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:11
 msgid "Hide indicator"
 msgstr "ઇન્ડિકેટર છુપાવો"
 
-#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod.gschema.xml:12
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:12
 msgid "Hide indicator icon from status area"
 msgstr "સ્ટેટસ એરિયામાંથી ઇન્ડિકેટર ચિન્હ છુપાવો"
 
-#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod.gschema.xml:17
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:17
 msgid "Send a notifications"
 msgstr "સૂચનાઓ મોકલો"
 
-#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod.gschema.xml:18
-msgid ""
-"Send a notification with explanation when the picture of the day is "
-"downloaded"
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:18
+msgid "Send a notification with explanation when the picture of the day is downloaded"
 msgstr "જ્યારે દિવસનું ચિત્ર ડાઉનલોડ થાય ત્યારે સમજૂતી સાથે સૂચના મોકલો"
 
-#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod.gschema.xml:23
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:23
 msgid "Use transient notifications (auto dismiss)"
 msgstr "ક્ષણિક સૂચનાઓનો ઉપયોગ કરો (આપોઆપ દૂર થશે)"
 
-#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod.gschema.xml:29
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:29
 msgid "Set background"
 msgstr "બેકગ્રાઉન્ડ ગોઠવો"
 
-#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod.gschema.xml:30
-msgid "Set background to NASA's APOD"
-msgstr "નાસાના APOD ને બેકગ્રાઉન્ડ તરીકે સેટ કરો"
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:30
+msgid "Set background to the downloaded picture"
+msgstr ""
 
-#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod.gschema.xml:35
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:35
 msgid "Use thumbnail (requires a call to YouTube APIs)"
 msgstr "થંબનેલનો ઉપયોગ કરો (YouTube API ના ઉપયોગની જરૂર પડશે)"
 
-#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod.gschema.xml:36
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:36
 msgid "Use thumbnail for video"
 msgstr "વિડિઓ માટે થંબનેલનો ઉપયોગ કરો"
 
-#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod.gschema.xml:41
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:41
 msgid "Where to download pictures."
 msgstr "ચિત્રો ક્યાં ડાઉનલોડ કરવા."
 
-#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod.gschema.xml:42
-msgid "An empty string means that the default folder is used: ~/.cache/apod/"
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:42
+msgid "An empty string means that the default folder is used: ~/.cache/nasa-apod-multi/"
 msgstr ""
-"ખાલી શબ્દમાળા (string) નો અર્થ છે કે ડિફોલ્ટ ફોલ્ડરનો ઉપયોગ થશે: ~/.cache/apod/"
 
-#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod.gschema.xml:47
-msgid "NASA APOD api key."
-msgstr "NASA APOD API ચાવી(Key)"
-
-#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod.gschema.xml:48
-msgid "Get your API key from https://api.nasa.gov/"
-msgstr "તમારી API કી https://api.nasa.gov/ પરથી મેળવો"
-
-#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod.gschema.xml:53
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:47
 msgid "Last performed refresh."
 msgstr "છેલ્લે કરવામાં આવેલ રિફ્રેશ."
 
-#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod.gschema.xml:59
-msgid "Last json downloaded from API."
-msgstr "API માંથી છેલ્લે ડાઉનલોડ થયેલ json."
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:53
+msgid "Informations about the current picture (JSON)."
+msgstr ""
 
-#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod.gschema.xml:65
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:59
 msgid "Background image adjustment."
 msgstr "બેકગ્રાઉન્ડ છબી ગોઠવણ."
 
-#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod.gschema.xml:71
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:65
 msgid "Pinned Background"
 msgstr "પિન કરેલ બેકગ્રાઉન્ડ"
 
-#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod.gschema.xml:72
-msgid ""
-"Pinned Background allows you to pin an old background and prevent the "
-"extension from replacing it with a new one."
-msgstr ""
-"પિન કરેલ બેકગ્રાઉન્ડ તમને જૂના બેકગ્રાઉન્ડને પિન કરવાની અને એક્સ્ટેંશનને તેને નવા બેકગ્રાઉન્ડ સાથે "
-"બદલતા અટકાવવાની મંજૂરી આપે છે."
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:66
+msgid "Pinned Background allows you to pin an old background and prevent the extension from replacing it with a new one."
+msgstr "પિન કરેલ બેકગ્રાઉન્ડ તમને જૂના બેકગ્રાઉન્ડને પિન કરવાની અને એક્સ્ટેંશનને તેને નવા બેકગ્રાઉન્ડ સાથે બદલતા અટકાવવાની મંજૂરી આપે છે."
 
-#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod.gschema.xml:77
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:71
 msgid "Image resolution."
 msgstr "છબી રિઝોલ્યુશન."
 
-#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod.gschema.xml:78
-msgid ""
-"Can be \"hd\" or \"lowres\". \"hd\" downloads from hdurl as found in the "
-"JSON API. \"lowres\" downloads from url as found in the JSON API."
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:72
+msgid "Can be \"hd\" or \"lowres\". \"hd\" downloads the biggest version offered by the source. \"lowres\" downloads a smaller one, if the source has it."
 msgstr ""
-"તે \"hd\" અથવા \"lowres\" હોઈ શકે છે.\\n\"hd\" JSON API માં મળેલ hdurl પરથી "
-"ડાઉનલોડ કરે છે.\\n\"lowres\" JSON API માં મળેલ url પરથી ડાઉનલોડ કરે છે."
 
-#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod.gschema.xml:85
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:79
 msgid "Image resolution on metered networks."
 msgstr "મીટર કરેલા નેટવર્ક પર છબી રિઝોલ્યુશન."
 
-#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod.gschema.xml:86
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:80
 msgid "Same as image-resolution, but only applies to metered networks."
 msgstr "image-resolution જેવું જ છે, પરંતુ તે ફક્ત મીટર કરેલા નેટવર્ક પર જ લાગુ થાય છે."
 
-#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod.gschema.xml:91
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:85
 msgid "Automatic refresh with metered network."
 msgstr "મીટર કરેલા નેટવર્ક સાથે ઓટોમેટિક રિફ્રેશ."
 
-#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod.gschema.xml:92
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:86
 msgid "If false disables automatic image download when the network is metered."
-msgstr ""
-"જો 'ખોટું' (false) હશે તો જ્યારે નેટવર્ક મીટર કરવામાં આવશે ત્યારે ઓટોમેટિક છબી ડાઉનલોડ "
-"અક્ષમ થઈ જશે."
+msgstr "જો 'ખોટું' (false) હશે તો જ્યારે નેટવર્ક મીટર કરવામાં આવશે ત્યારે ઓટોમેટિક છબી ડાઉનલોડ અક્ષમ થઈ જશે."
 
-#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod.gschema.xml:97
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:91
 msgid "Indicator position."
 msgstr "ઇન્ડિકેટરનું સ્થાન."
 
-#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod.gschema.xml:98
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:92
 msgid "Useful to statically position the indicator in the status area."
 msgstr "સ્ટેટસ એરિયામાં ઇન્ડિકેટરને સ્થિર રીતે ગોઠવવા માટે ઉપયોગી."
+
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:97
+msgid "Days to keep."
+msgstr ""
+
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:98
+msgid "How many days of images to keep. 0 means keep forever."
+msgstr ""
+
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:103
+msgid "Enabled sources."
+msgstr ""
+
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:104
+msgid "\"local\" and \"custom\" are used only after local-folder and custom-json-url are set."
+msgstr ""
+
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:109
+msgid "Order of the sources."
+msgstr ""
+
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:110
+msgid "With source-mode \"sequence\" the sources are used in this order. With \"random\" this is the order of the sources to try when the chosen one has nothing suitable."
+msgstr ""
+
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:119
+msgid "How to choose the next source."
+msgstr ""
+
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:120
+msgid "\"random\" or \"sequence\"."
+msgstr ""
+
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:126
+msgid "Hours between two pictures."
+msgstr ""
+
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:132
+msgid "Only landscape pictures."
+msgstr ""
+
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:133
+msgid "Refuse the pictures that are not wider than tall."
+msgstr ""
+
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:139
+msgid "Minimum width in pixels."
+msgstr ""
+
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:140
+msgid "Refuse narrower pictures. 0 accepts any size. Ignored for the low resolution versions."
+msgstr ""
+
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:145
+msgid "Folder with the user's pictures."
+msgstr ""
+
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:146
+msgid "Nothing in this folder is ever changed or deleted."
+msgstr ""
+
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:151
+msgid "Address of a JSON list of pictures."
+msgstr ""
+
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:152
+msgid "http://, https:// or file:// address. The format is described in README.md."
+msgstr ""
+
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:157
+msgid "Ids of the last pictures shown."
+msgstr ""
+
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:163
+msgid "Ids of the pictures that turned out to be unsuitable once downloaded."
+msgstr ""
+
+#: nasa_apod@elinvention.ovh/schemas/org.gnome.shell.extensions.nasa-apod-multi.gschema.xml:164
+msgid "Used not to download them again."
+msgstr ""
+
+#~ msgid "No picture for today 😞. Please visit NASA APOD website."
+#~ msgstr "આજ માટે કોઇ ચિત્ર નથી 😞. કૃપા કરીને NASA APOD વેબસાઇટની મુલાકાત લો."
+
+#~ msgid "You can enable YouTube thumbnail download in the settings."
+#~ msgstr "તમે સેટિંગ્સમાં YouTube થંબનેલ ડાઉનલોડ સક્ષમ કરી શકો છો."
+
+#~ msgid "NASA APOD website"
+#~ msgstr "NASA APOD વેબસાઇટ"
+
+#~ msgid "Get an API key"
+#~ msgstr "API કી મેળવો"
+
+#~ msgid "Here will be displayed an explanation of the current NASA's APOD wallpaper. Please press refresh to download a new wallpaper along with the explanation."
+#~ msgstr "અહીં નાસાના વર્તમાન APOD વૉલપેપરની સમજૂતી પ્રદર્શિત કરવામાં આવશે. સમજૂતી સાથે નવું વૉલપેપર ડાઉનલોડ કરવા માટે કૃપા કરીને અધ્યતન કરો દબાવો."
+
+#~ msgid "Invalid NASA API key (error 403)"
+#~ msgstr "અમાન્ય NASA API કી (ભૂલ 403)"
+
+#~ msgid "Check that your key is correct or use the default key."
+#~ msgstr "તપાસો કે તમારી ચાવી(Key)સાચી છે અથવા મુળભૂત ચાવીનો ઉપયોગ કરો."
+
+#~ msgid "Over rate limit (error 429)"
+#~ msgstr "દર મર્યાદાથી વધુ (ભૂલ 429)"
+
+#~ msgid "Get your API key at https://api.nasa.gov/ to have 1000 requests per hour just for you."
+#~ msgstr "ફક્ત તમારા માટે કલાક દીઠ ૧૦૦૦ વિનંતીઓ મેળવવા માટે https://api.nasa.gov/ પર તમારી API ચાવી(Key) મેળવો."
+
+#~ msgid "Couldn't fetch image from {0}"
+#~ msgstr "{0} પરથી છબી મેળવી શકાઈ નથી"
+
+#~ msgid "Change your wallpaper daily to the NASA's astronomy picture of the day"
+#~ msgstr "તમારા વૉલપેપરને દરરોજ નાસાના 'એસ્ટ્રોનોમી પિક્ચર ઓફ ધ ડે' (APOD) સાથે બદલો"
+
+#~ msgid "Issue Tracker"
+#~ msgstr "ઈશ્યુ ટ્રેકર"
+
+#~ msgid "Changelog"
+#~ msgstr "ચેન્જલોગ"
+
+#~ msgid "Brought to you by:"
+#~ msgstr "તમારા માટે પ્રસ્તુતકર્તા:"
+
+#~ msgid "If the APOD is a YouTube video, download and use its thumbnail as wallpaper"
+#~ msgstr "જો APOD એ YouTube વિડિઓ હોય, તો તેની થંબનેલ ડાઉનલોડ કરો અને વૉલપેપર તરીકે ઉપયોગ કરો"
+
+#~ msgid "Remove"
+#~ msgstr "દૂર કરો"
+
+#~ msgid "Add NASA APOD API key"
+#~ msgstr "NASA APOD API ચાવી(Key) ઉમેરો"
+
+#~ msgid "The entered API key is not valid."
+#~ msgstr "દાખલ કરેલ API કી માન્ય નથી."
+
+#~ msgid "The API key has to be 40 characters long."
+#~ msgstr "API કી ૪૦ અક્ષર લાંબી હોવી જોઈએ."
+
+#~ msgid "Add"
+#~ msgstr "ઉમેરો"
+
+#~ msgid "API keys"
+#~ msgstr "API કી"
+
+#~ msgid ""
+#~ "API keys can be obtained from the <a href=\"https://api.nasa.gov/index.html#apply-for-an-api-key\">NASA APOD website</a>.\n"
+#~ "Each key is limited to 1000 requests per hour, and hence you may not be able to refresh with the default keys."
+#~ msgstr "API કી <a href=\\\"https://api.nasa.gov/index.html#apply-for-an-api-key\\\">NASA APOD વેબસાઇટ</a> પરથી મેળવી શકાય છે.\\nદરેક કી પ્રતિ કલાક ૧૦૦૦ વિનંતીઓ સુધી મર્યાદિત છે, અને તેથી તમે ડિફોલ્ટ કી સાથે રિફ્રેશ કરી શકશો નહીં."
+
+#~ msgid "Default"
+#~ msgstr "મૂળભૂત"
+
+#~ msgid "Set background to NASA's APOD"
+#~ msgstr "નાસાના APOD ને બેકગ્રાઉન્ડ તરીકે સેટ કરો"
+
+#~ msgid "An empty string means that the default folder is used: ~/.cache/apod/"
+#~ msgstr "ખાલી શબ્દમાળા (string) નો અર્થ છે કે ડિફોલ્ટ ફોલ્ડરનો ઉપયોગ થશે: ~/.cache/apod/"
+
+#~ msgid "NASA APOD api key."
+#~ msgstr "NASA APOD API ચાવી(Key)"
+
+#~ msgid "Get your API key from https://api.nasa.gov/"
+#~ msgstr "તમારી API કી https://api.nasa.gov/ પરથી મેળવો"
+
+#~ msgid "Last json downloaded from API."
+#~ msgstr "API માંથી છેલ્લે ડાઉનલોડ થયેલ json."
+
+#~ msgid "Can be \"hd\" or \"lowres\". \"hd\" downloads from hdurl as found in the JSON API. \"lowres\" downloads from url as found in the JSON API."
+#~ msgstr "તે \"hd\" અથવા \"lowres\" હોઈ શકે છે.\\n\"hd\" JSON API માં મળેલ hdurl પરથી ડાઉનલોડ કરે છે.\\n\"lowres\" JSON API માં મળેલ url પરથી ડાઉનલોડ કરે છે."

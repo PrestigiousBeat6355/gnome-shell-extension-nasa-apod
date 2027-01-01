@@ -1,3 +1,91 @@
+# NASA APOD Multi
+
+A modified version of [NASA APOD Wallpaper Changer](https://github.com/Elinvention/gnome-shell-extension-nasa-apod)
+by Elia Argentieri. It changes the wallpaper with pictures from many sources:
+
+- NASA astronomy picture of the day;
+- Bing daily picture;
+- Wikimedia Commons picture of the day;
+- a folder with your own pictures;
+- a JSON list of pictures (see below).
+
+It has its own id (`nasa-apod-multi@prestigiousbeat6355.github.io`) and its own settings, so the updates of the
+original extension on extensions.gnome.org never overwrite it.
+
+## Install
+
+Download the zip, or build it with `make build`, then:
+
+```bash
+gnome-extensions install --force nasa-apod-multi@prestigiousbeat6355.github.io.zip
+```
+
+Log out and log in again, then:
+
+```bash
+gnome-extensions disable nasa_apod@elinvention.ovh   # only if the original is installed
+gnome-extensions enable nasa-apod-multi@prestigiousbeat6355.github.io
+```
+
+To go back to the original:
+
+```bash
+gnome-extensions uninstall nasa-apod-multi@prestigiousbeat6355.github.io
+gnome-extensions enable nasa_apod@elinvention.ovh
+```
+
+## How a picture is chosen
+
+Everything is in the *Sources* page of the settings.
+
+1. Every *N* hours a source is chosen, at random or following the order of the list.
+2. The newest picture of that source that wasn't shown yet is used. When all of them were shown, an older one
+   from the last week is shown again.
+3. Pictures that are not landscape, or too small, are skipped. The size of some of them is known only after
+   the download: they are deleted and never downloaded again.
+4. If a source has nothing suitable or can't be reached, the others are tried in the order of the list.
+
+Your own folder is only read: nothing in it is changed or deleted. Subfolders are not searched. *Days to keep images*
+only deletes the pictures that the extension downloaded.
+
+## Custom JSON
+
+The address can start with `https://`, `http://` or `file:///`. Only the address of each picture is required:
+
+```json
+{
+  "images": [
+    {
+      "url": "https://example.com/rann.jpg",
+      "title": "Rann of Kutch",
+      "description": "White desert at sunset",
+      "credit": "Photo by somebody, CC BY 4.0",
+      "link": "https://example.com/about-rann",
+      "date": "2027-01-01",
+      "width": 3840,
+      "height": 2160
+    },
+    { "url": "https://example.com/gir.jpg" }
+  ]
+}
+```
+
+A plain list (`[...]`) works too, also of addresses only: `["https://example.com/a.jpg", "https://example.com/b.jpg"]`.
+JPEG, PNG and WebP pictures are supported.
+
+## Merging the updates of the original
+
+The code stays in the folder `nasa_apod@elinvention.ovh/`, like in the original, to make the merge easier:
+
+```bash
+git remote add upstream https://github.com/Elinvention/gnome-shell-extension-nasa-apod.git
+git fetch upstream && git merge upstream/main
+```
+
+What follows is the README of the original extension.
+
+---
+
 # GNOME shell extension NASA APOD
 
 Let this simple GNOME shell extension change your wallpaper every day to the

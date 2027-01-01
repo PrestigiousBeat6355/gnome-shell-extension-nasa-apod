@@ -10,7 +10,10 @@ import GdkPixbuf from 'gi://GdkPixbuf';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import * as Library from '../utils/library.js';
 import * as Utils from '../utils/utils.js';
+import {IMAGE_EXTENSIONS} from '../sources/common.js';
+import {SOURCES} from '../sources/index.js';
 
 const PREVIEW_SIZE = 150;
 
@@ -18,9 +21,10 @@ const PREVIEW_SIZE = 150;
 /**
  * @param {Object} file an open wallpaper file
  * @param {Object} info parsed information from filename
+ * @param {Object} [picture] what the extension knows about the picture
  */
-function buildHistoryFlowBoxChild(file, info) {
-    if (['jpg', 'png', 'gif'].indexOf(info.extension) < 0)
+function buildHistoryFlowBoxChild(file, info, picture) {
+    if (!IMAGE_EXTENSIONS.includes(info.extension))
         throw new Error(`${info.path} is not an image`);
 
     const row = new Gtk.FlowBoxChild();
@@ -28,11 +32,12 @@ function buildHistoryFlowBoxChild(file, info) {
         orientation: Gtk.Orientation.VERTICAL,
     });
     const title_label = new Gtk.Label({
-        label: info.title,
+        label: picture?.title ?? info.title,
         wrap: true,
     });
     const date_label = new Gtk.Label({
-        label: info.date,
+        label: [info.date, SOURCES[picture?.source]?.label(_)].filter(Boolean).join('\n'),
+        justify: Gtk.Justification.CENTER,
         wrap: true,
     });
     const image = new Gtk.Picture({
@@ -58,8 +63,9 @@ function buildHistoryFlowBoxChild(file, info) {
 }
 
 
-export const HistoryPage = GObject.registerClass(
-class NasaApodHistoryPage extends Adw.PreferencesPage {
+export const HistoryPage = GObject.registerClass({
+    GTypeName: 'NasaApodMultiHistoryPage',
+}, class NasaApodHistoryPage extends Adw.PreferencesPage {
     constructor(settings) {
         super({
             title: _('History'),
@@ -117,13 +123,14 @@ class NasaApodHistoryPage extends Adw.PreferencesPage {
          */
         function load_files_thumbnails(limit = 6) {
             Utils.ext_log('load_files_thumbnails');
+            const index = Library.loadIndex(downloadFolder);
             let file_name, i = 0;
             while (i < limit && (file_name = file_names.pop()) !== undefined) {
                 try {
                     let path = downloadFolder + file_name;
                     let file = Gio.file_new_for_path(path);
                     let info = Utils.parse_path(path);
-                    let child = buildHistoryFlowBoxChild(file, info);
+                    let child = buildHistoryFlowBoxChild(file, info, index[file_name]);
                     child.set_name(info.filename);
                     historyFlowBox.insert(child, -1);
                     if (pinned === info.filename)
@@ -183,7 +190,7 @@ class NasaApodHistoryPage extends Adw.PreferencesPage {
 
         const keepDaysRow = new Adw.ActionRow({
             title: _('Days to keep images'),
-            subtitle: _('0 means keep forever'),
+            subtitle: _('0 means keep forever. Only the pictures downloaded by this extension are deleted.'),
             activatable_widget: keepDaysSpinButton,
         });
         keepDaysRow.add_suffix(keepDaysSpinButton);
@@ -234,7 +241,7 @@ class NasaApodHistoryPage extends Adw.PreferencesPage {
         };
 
         cleanupButton.connect('clicked', () => {
-            Utils.deleteOldImages(settings);
+            Library.deleteOldImages(settings);
             refreshHistory();
         });
 

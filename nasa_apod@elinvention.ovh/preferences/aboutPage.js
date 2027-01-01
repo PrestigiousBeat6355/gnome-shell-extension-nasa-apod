@@ -8,9 +8,10 @@ import GObject from 'gi://GObject';
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 
-export const AboutPage = GObject.registerClass(
-class NasaApodAboutPage extends Adw.PreferencesPage {
-    constructor(settings, image_path, version) {
+export const AboutPage = GObject.registerClass({
+    GTypeName: 'NasaApodMultiAboutPage',
+}, class NasaApodAboutPage extends Adw.PreferencesPage {
+    constructor(settings, image_path, version, url) {
         super({
             title: _('About'),
             icon_name: 'help-about-symbolic',
@@ -25,8 +26,8 @@ class NasaApodAboutPage extends Adw.PreferencesPage {
         });
 
         const statusPage = new Adw.StatusPage({
-            title: _('NASA APOD Wallpaper Changer extension'),
-            description: _("Change your wallpaper daily to the NASA's astronomy picture of the day"),
+            title: 'NASA APOD Multi',
+            description: _('Change your wallpaper with pictures from many sources'),
             paintable: nasaImage.get_paintable(),
         });
 
@@ -43,26 +44,19 @@ class NasaApodAboutPage extends Adw.PreferencesPage {
             label: _("Extension's GitHub Webpage"),
             receives_default: true,
             halign: Gtk.Align.CENTER,
+            uri: url,
+        });
+
+        const originalLinkButton = new Gtk.LinkButton({
+            label: _('Original extension'),
+            receives_default: true,
+            halign: Gtk.Align.CENTER,
             uri: 'https://github.com/Elinvention/gnome-shell-extension-nasa-apod',
-        });
-
-        const issuesLinkButton = new Gtk.LinkButton({
-            label: _('Issue Tracker'),
-            receives_default: true,
-            halign: Gtk.Align.CENTER,
-            uri: 'https://github.com/Elinvention/gnome-shell-extension-nasa-apod/issues',
-        });
-
-        const releasesLinkButton = new Gtk.LinkButton({
-            label: _('Changelog'),
-            receives_default: true,
-            halign: Gtk.Align.CENTER,
-            uri: 'https://github.com/Elinvention/gnome-shell-extension-nasa-apod/releases',
         });
 
         // Credits
         const creditsLabel = new Gtk.Label({
-            label: `${_('Brought to you by:')}\nElia Argentieri`,
+            label: _('Modified version of NASA APOD Wallpaper Changer by {0}').replace('{0}', 'Elia Argentieri'),
             halign: Gtk.Align.CENTER,
             justify: Gtk.Justification.CENTER,
         });
@@ -83,8 +77,7 @@ class NasaApodAboutPage extends Adw.PreferencesPage {
         });
         child.append(versionLabel);
         child.append(gitHubLinkButton);
-        child.append(issuesLinkButton);
-        child.append(releasesLinkButton);
+        child.append(originalLinkButton);
         child.append(creditsLabel);
         child.append(licenseLabel);
 

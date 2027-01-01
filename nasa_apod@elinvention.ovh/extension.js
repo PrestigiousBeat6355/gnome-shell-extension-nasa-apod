@@ -14,17 +14,23 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import * as Notifications from './utils/notifications.js';
 import Timer from './utils/timer.js';
+import * as Library from './utils/library.js';
+import * as Picker from './utils/picker.js';
 import * as Utils from './utils/utils.js';
+import * as Sources from './sources/index.js';
+import {IMAGE_EXTENSIONS} from './sources/common.js';
 
 
-const NasaApodURL = 'https://science.nasa.gov/wp-json/wp/v2/apod-basic';
-const NasaApodWebsiteURL = 'https://science.nasa.gov/apod/';
-
-const IndicatorName = 'NasaApodIndicator';
-const TIMEOUT_SECONDS = 6 * 3600;
+const IndicatorName = 'NasaApodMultiIndicator';
+const TICK_SECONDS = 600;
 const RETRY_RATE_LIMIT_SECONDS = 60 * 30;
 const RETRY_NETWORK_UNAVAILABLE = 60;
 const RETRY_NETWORK_ERROR = 600;
+const RETRY_METERED = 60 * 30;
+// How many pictures of a source to download and refuse before trying another one
+const MAX_REFUSED_DOWNLOADS = 3;
+const MAX_SEEN = 300;
+const MAX_REFUSED = 300;
 
 
 /**
@@ -36,13 +42,6 @@ function xdg_open(url) {
 }
 
 /**
- *
- */
-function open_website() {
-    xdg_open(NasaApodWebsiteURL);
-}
-
-/**
  * @param {object} settings Gio.Settings object
  */
 function open_wallpapers_folder(settings) {
@@ -50,83 +49,50 @@ function open_wallpapers_folder(settings) {
 }
 
 /**
- * @param {object} parsed Parsed background image informations
- * @param {string} parsed.media_type Media type of today's APOD
+ * Error shown to the user as it is.
  */
-function MediaTypeError(parsed) {
-    this.title = _(`Media type ${parsed['media_type']} not supported.`);
-    this.message = _('No picture for today 😞. Please visit NASA APOD website.');
-    if (parsed['media_type'] === 'video') {
-        this.message += ' ';
-        this.message += _('You can enable YouTube thumbnail download in the settings.');
+class RefreshError extends Error {
+    /**
+     * @param {string} title Title of the notification
+     * @param {string} message Text of the notification
+     */
+    constructor(title, message) {
+        super(message);
+        this.name = 'RefreshError';
+        this.title = title;
     }
-
-    this.parsed = parsed;
-}
-MediaTypeError.prototype = Object.create(Error.prototype);
-MediaTypeError.prototype.name = 'MediaTypeError';
-MediaTypeError.prototype.constructor = MediaTypeError;
-
-/**
- * @param {string} html HTML fragment
- * @returns {string} Plain text
- */
-function strip_html(html) {
-    if (!html)
-        return '';
-    return html
-        .replace(/<br\s*\/?>/gi, '\n')
-        .replace(/<[^>]*>/g, '')
-        .replace(/&#(x[0-9a-f]+|\d+);/gi, (__, code) => {
-            const val = code.toLowerCase().startsWith('x') ? parseInt(code.slice(1), 16) : parseInt(code, 10);
-            return String.fromCodePoint(val);
-        })
-        .replace(/&quot;/g, '"')
-        .replace(/&apos;/g, "'")
-        .replace(/&nbsp;/g, ' ')
-        .replace(/&lt;/g, '<')
-        .replace(/&gt;/g, '>')
-        .replace(/&amp;/g, '&')
-        .replace(/[ \t]+/g, ' ')
-        .trim();
 }
 
 /**
- * Converts a response of the apod-basic endpoint to the shape of the old
- * api.nasa.gov response, which is what _parseData expects.
- *
- * @param {string|object} response Response body of the apod-basic endpoint
- * @returns {object} date, title, explanation, copyright, media_type, url, hdurl
+ * @param {*} error Anything caught while using a source
+ * @returns {string} Text to show to the user
  */
-function normalize_apod(response) {
-    let entry = typeof response === 'string' ? JSON.parse(response) : response;
-    if (Array.isArray(entry))
-        entry = entry[0];
-
-    const normalized = {
-        'date': entry['date'],
-        'title': strip_html(entry['title']),
-        'explanation': strip_html(entry['explanation']).replace(/^Explanation:\s*/, ''),
-        'media_type': entry['media_type'],
-        'url': entry['url'],
-        'hdurl': entry['hdurl'],
-    };
-
-    const copyright = strip_html(entry['copyright'] ?? entry['credit'] ?? '');
-    if (copyright)
-        normalized['copyright'] = copyright;
-
-    if (entry['media_type'] === 'image' && entry['hdurl']) {
-        const baseImageUrl = entry['hdurl'].split('?')[0];
-        normalized['hdurl'] = baseImageUrl;
-        normalized['url'] = `${baseImageUrl}?w=960`;
-    } else if (entry['media_type'] === 'video') {
-        const embed = (entry['basic_html'] ?? '').match(/https:\/\/www\.youtube(?:-nocookie)?\.com\/embed\/[a-zA-Z0-9_-]+/);
-        if (embed)
-            normalized['url'] = embed[0];
+function describe_error(error) {
+    if (Number.isInteger(error)) {
+        if (error === 429)
+            return _('Too many requests. Please try again later.');
+        if (error < 100)
+            return _('Network error');
+        return _('HTTP status code {0}.').replace('{0}', error);
     }
+    if (error instanceof SyntaxError)
+        return _('The answer is not a JSON document.');
+    return error.message || String(error);
+}
 
-    return normalized;
+/**
+ * @param {object} picture Informations about a picture
+ * @param {string} extension Extension of the file
+ * @returns {string} YYYY-MM-DD-title (source).ext
+ */
+function make_file_name(picture, extension) {
+    // eslint-disable-next-line no-control-regex
+    const clean = text => text.replace(/[/\\:*?"<>|\u0000-\u001f]/g, '_').trim();
+    let title = clean(picture.title);
+    // File names can't be longer than 255 bytes
+    while (new TextEncoder().encode(title).length > 180)
+        title = [...title].slice(0, -1).join('');
+    return `${clean(picture.date)}-${title.trim()} (${picture.source}).${extension}`;
 }
 
 /**
@@ -138,29 +104,32 @@ function set_text(item, text) {
     item.label.set_text(text);
 }
 
-const NasaApodIndicator = GObject.registerClass({
+const NasaApodMultiIndicator = GObject.registerClass({
     GTypeName: IndicatorName,
-}, class NasaApodIndicator extends PanelMenu.Button {
+}, class NasaApodMultiIndicator extends PanelMenu.Button {
     _init(extension) {
         super._init(0.0, IndicatorName);
         this.extension = extension;
         this._settings = extension.getSettings();
         this._httpSession = extension._httpSession;
 
-        this._descriptionActions  = [{'name': _('NASA APOD website'), 'fun': open_website}];
-        this._networkErrorActions = [{'name': _('Retry'), 'fun': () => this._refresh(true)},
+        this._cancellable = new Gio.Cancellable();
+
+        this._networkErrorActions = [{'name': _('Retry'), 'fun': () => this._refreshButton()},
             {'name': _('Settings'), 'fun': () => extension.openPreferences()}];
 
         this.indicatorIcon = new St.Icon({style_class: 'system-status-icon'});
         this.indicatorIcon.gicon = Gio.icon_new_for_string(`${extension.path}/icons/saturn-symbolic.svg`);
         this.add_child(this.indicatorIcon);
 
-        // This object holds title, explanation, copyright and filename
+        // Informations about the current picture (see sources/common.js) and its filename
         this.data = {};
 
         this._network_monitor = Gio.network_monitor_get_default();
 
         this._updatePending = false;
+        this._lastAttempt = 0;
+        this._nextRefresh = 0;
 
         // Indicator visibility
         this.visible = !this._settings.get_boolean('hide'); // set initial state
@@ -183,8 +152,8 @@ const NasaApodIndicator = GObject.registerClass({
         this.copyItem.setSensitive(false);
         this.copyItem.remove_style_pseudo_class('insensitive');
 
-        this.webItem = new PopupMenu.PopupMenuItem(_('NASA APOD website'));
-        this.webItem.connect('activate', open_website);
+        this.webItem = new PopupMenu.PopupMenuItem('');
+        this.webItem.connect('activate', () => xdg_open(this.data.website));
 
         this.refreshStatusItem = new PopupMenu.PopupMenuItem(_('No refresh scheduled'));
         this.refreshStatusItem.setSensitive(false);
@@ -219,45 +188,52 @@ const NasaApodIndicator = GObject.registerClass({
                 this._updateMenuItems();
         });
 
-        // Try to parse stored JSON
-        let json = this._settings.get_string('last-json');
+        // Restore the current picture
         try {
-            this._parseData(json);
+            this.data = JSON.parse(this._settings.get_string('last-json') || '{}');
         } catch (e) {
-            if (e instanceof MediaTypeError) {
-                Utils.ext_log(e.title);
-            } else {
-                Utils.ext_log('Error parsing stored JSON.');
-                Utils.dump(e);
-                this._settings.reset('last-json');
-                this._settings.reset('last-refresh');
-                this._restartTimeout(60);
-                return;
-            }
+            Utils.ext_log(`Error parsing stored JSON: ${e}`);
+            this._settings.reset('last-json');
+            this._settings.reset('last-refresh');
         }
 
         this._pinnedBackgroundChangedId = this._settings.connect('changed::pinned-background', this._pinnedBackground.bind(this));
+        this._refreshHoursChangedId = this._settings.connect('changed::refresh-hours', () => {
+            if (!this._updatePending && !this._isPinned())
+                this._restartTimeout(Math.max(10, this._secondsToNextRefresh()));
+        });
 
-        if (this._settings.get_string('pinned-background') === '') {
-            // Schedule a refresh only if user did not pin a background.
-            let seconds = Math.floor(TIMEOUT_SECONDS - this._secondsFromLastRefresh());
+        if (this._isPinned()) {
+            this._showPinned();
+        } else {
             // Wait at least 60 seconds and up to 119 to prevent startup slowness
-            if (seconds < 60)
-                this._restartTimeout(60 + Math.floor(Math.random() * 60));
-            else
-                this._restartTimeout(seconds);
+            this._restartTimeout(Math.max(60 + Math.floor(Math.random() * 60), this._secondsToNextRefresh()));
         }
     }
 
-    _secondsFromLastRefresh() {
-        let last_refresh = this._settings.get_uint64('last-refresh');
-        return (Date.now() - last_refresh) / 1000;
+    _isPinned() {
+        return this._settings.get_string('pinned-background') !== '';
     }
 
-    _canRefresh() {
-        return !this._updatePending &&
-            this._network_monitor.get_network_available() &&
-            this._secondsFromLastRefresh() > 10;
+    _secondsToNextRefresh() {
+        // If the clock was wrong when the last refresh was made, don't wait for it
+        const elapsed = Math.max(0, (Date.now() - this._settings.get_uint64('last-refresh')) / 1000);
+        return Math.floor(this._settings.get_int('refresh-hours') * 3600 - elapsed);
+    }
+
+    _secondsFromLastAttempt() {
+        return (Date.now() - this._lastAttempt) / 1000;
+    }
+
+    /**
+     * @param {boolean} [user_initiated] Whether the user asked for it
+     * @returns {string[]} Ids of the sources that can be used right now
+     */
+    _getSources(user_initiated = true) {
+        const online = this._network_monitor.get_network_available() &&
+            (user_initiated || !this._network_monitor.get_network_metered() || this._settings.get_boolean('refresh-metered'));
+        return Sources.getUsable(this._settings)
+            .filter(id => online || !Sources.SOURCES[id].needsNetwork());
     }
 
     _updateMenuItems() {
@@ -265,17 +241,17 @@ const NasaApodIndicator = GObject.registerClass({
         if (this._updatePending) {
             this.refreshItem.setSensitive(false);
             set_text(this.refreshItem, _('Refreshing...'));
-        } else if (!this._network_monitor.get_network_available()) {
+        } else if (!this._network_monitor.get_network_available() && this._getSources().length === 0) {
             this.refreshItem.setSensitive(false);
             set_text(this.refreshItem, _('Network unavailable'));
-        } else if (this._secondsFromLastRefresh() < 10) {
+        } else if (this._secondsFromLastAttempt() < 10) {
             this.refreshItem.setSensitive(false);
             set_text(this.refreshItem, _('Wait 10 seconds...'));
             new Timer(10, 'refresh label', this._updateMenuItems.bind(this));
         } else {
             this.refreshItem.setSensitive(true);
             let text = '';
-            if (this._settings.get_string('pinned-background') !== '')
+            if (this._isPinned())
                 text = _('Unpin and Refresh');
             else
                 text = _('Refresh');
@@ -288,20 +264,26 @@ const NasaApodIndicator = GObject.registerClass({
             set_text(this.titleItem, '');
             set_text(this.descItem, '');
             set_text(this.copyItem, '');
-        } else if ('error' in this.data) {
-            set_text(this.titleItem, this.data.error.title);
-            set_text(this.descItem, this.data.error.message);
-            set_text(this.copyItem, '');
-        } else if (!('title' in this.data) || !('explanation' in this.data)) {
+        } else if (!('title' in this.data)) {
             set_text(this.titleItem, '');
-            set_text(this.descItem, _("Here will be displayed an explanation of the current NASA's APOD wallpaper. Please press refresh to download a new wallpaper along with the explanation."));
+            set_text(this.descItem, _('Here will be displayed an explanation of the current wallpaper. Please press refresh to get a new wallpaper along with the explanation.'));
             set_text(this.copyItem, '');
         } else {
-            set_text(this.titleItem, `${this.data['title']} (${this.data['date']})`);
-            set_text(this.descItem, this.data['explanation']);
-            set_text(this.copyItem, this.data['copyright'] !== undefined ? `Copyright © ${this.data['copyright']}` : '');
+            set_text(this.titleItem, `${this.data['title']} (${this.data['path'] ? this._sourceLabel() : this.data['date']})`);
+            set_text(this.descItem, this.data['explanation'] ?? '');
+            set_text(this.copyItem, this.data['credit'] ?? '');
         }
-        this.wallpaperItem.setSensitive(!this._updatePending && 'filename' in this.data && `file://${this.data['filename']}` !== Utils.getCurrentBackgroundUri());
+        set_text(this.webItem, this._updatePending ? '' : this._websiteLabel());
+        this.wallpaperItem.setSensitive(!this._updatePending && 'filename' in this.data &&
+            Gio.File.new_for_path(this.data['filename']).get_uri() !== Utils.getCurrentBackgroundUri());
+    }
+
+    _sourceLabel() {
+        return Sources.SOURCES[this.data['source']]?.label(_) ?? '';
+    }
+
+    _websiteLabel() {
+        return this.data['website'] ? _('Open website: {0}').replace('{0}', () => this._sourceLabel()) : '';
     }
 
     _setBackground() {
@@ -310,278 +292,320 @@ const NasaApodIndicator = GObject.registerClass({
         Utils.setBackgroundBasedOnSettings(this._settings, this.data['filename']);
     }
 
-    _restartTimeout(seconds = TIMEOUT_SECONDS) {
+    /**
+     * @param {number} [seconds] Seconds to the next refresh, negative for never.
+     * By default the time chosen by the user.
+     */
+    _restartTimeout(seconds = this._settings.get_int('refresh-hours') * 3600) {
         Timer.remove('update');
         if (seconds < 0) {
             this.refreshStatusItem.label.set_text(_('No refresh scheduled'));
             Utils.ext_log('Timeout removed');
-        } else {
-            if (seconds < 10) {
-                seconds = 10; // ensure the timeout is not fired too many times
-                Utils.ext_log('Less than 10 seconds timeout?');
-            }
-            new Timer(seconds, 'update', () => this._refresh(false));
-            if (seconds > 60) {
-                let timezone = GLib.TimeZone.new_local();
-                let localTime = GLib.DateTime.new_now(timezone).add_seconds(seconds).format('%R');
-                this.refreshStatusItem.label.set_text(_('Next refresh: {0}').replace('{0}', localTime));
-                Utils.ext_log(`Next check @ local time ${localTime}`);
-            } else {
-                this.refreshStatusItem.label.set_text(_('Next refresh in less than a minute'));
-                Utils.ext_log('Next check in less than a minute');
-            }
+            return;
         }
+        // ensure the timeout is not fired too many times
+        seconds = Math.max(seconds, 10);
+        this._nextRefresh = Date.now() + seconds * 1000;
+        if (seconds > 60) {
+            const localTime = GLib.DateTime.new_now_local().add_seconds(seconds)
+                .format(seconds > 24 * 3600 ? '%a %R' : '%R');
+            this.refreshStatusItem.label.set_text(_('Next refresh: {0}').replace('{0}', localTime));
+            Utils.ext_log(`Next check @ local time ${localTime}`);
+        } else {
+            this.refreshStatusItem.label.set_text(_('Next refresh in less than a minute'));
+            Utils.ext_log('Next check in less than a minute');
+        }
+        this._tick();
     }
 
-    _notifyAPIResults() {
+    /**
+     * Timers stop while the computer sleeps, so the clock is checked from time to time.
+     */
+    _tick() {
+        const seconds = Math.ceil((this._nextRefresh - Date.now()) / 1000);
+        if (seconds > 0)
+            new Timer(Math.min(seconds, TICK_SECONDS), 'update', () => this._tick());
+        else
+            this._refresh(false);
+    }
+
+    _notifyPicture() {
         if (!this._settings.get_boolean('notify'))
             return;
-        let title, message;
-        if ('error' in this.data) {
-            title = this.data['error'].title;
-            message = this.data['error'].message;
-        } else if ('title' in this.data && 'explanation' in this.data) {
-            title = this.data['title'];
-            message = this.data['explanation'];
-            if ('copyright' in this.data)
-                message += `\n**Copyright © ${this.data['copyright']}**`;
-        } else {
-            return;
-        }
-        let transient = this._settings.get_boolean('transient');
-        Notifications.notify(title, message, transient, this._descriptionActions);
+        const message = [this.data['explanation'], this.data['credit']].filter(Boolean).join('\n');
+        const website = this.data['website'];
+        const actions = website ? [{'name': this._websiteLabel(), 'fun': () => xdg_open(website)}] : [];
+        Notifications.notify(this.data['title'], message, this._settings.get_boolean('transient'), actions);
     }
 
-    _pinnedBackground(settings, key) {
-        let pin = settings.get_string(key);
-        if (pin !== '') {
-            this.data = {filename: Utils.getDownloadFolder(this._settings) + pin};
+    _showPinned() {
+        const folder = Utils.getDownloadFolder(this._settings);
+        const pin = this._settings.get_string('pinned-background');
+        const info = Utils.parse_path(pin);
+        this.data = {
+            'title': info.title,
+            'date': info.date,
+            ...Library.loadIndex(folder)[pin],
+            'filename': folder + pin,
+        };
+        this._restartTimeout(-1);
+    }
+
+    _pinnedBackground() {
+        if (this._isPinned()) {
+            this._showPinned();
             this._setBackground();
+        } else if (!this._updatePending) {
+            this._restartTimeout(10);
         }
-        this._restartTimeout(10);
     }
 
     _refreshButton() {
-        if (this._settings.get_string('pinned-background') !== '')
+        if (this._isPinned())
             this._settings.reset('pinned-background');
-        this._refresh(true).catch(error => {
-            Utils.ext_log(error);
-        });
+        this._refresh(true);
     }
 
     async _refresh(user_initiated = false) {
         if (this._updatePending) {
             Utils.ext_log('refresh: a previous refresh is still pending');
-            this._refreshDone();
             return;
         }
-        if (this._secondsFromLastRefresh() < 10) {
+        if (this._isPinned()) {
+            this._restartTimeout(-1);
+            return;
+        }
+        if (this._secondsFromLastAttempt() < 10) {
             Utils.ext_log('refresh: wait at least 10 seconds between each requests');
-            this._refreshDone(10);
+            this._restartTimeout(10);
             return;
         }
-        if (!this._network_monitor.get_network_available()) {
-            Utils.ext_log('refresh: network is not available');
-            this._refreshDone(RETRY_NETWORK_UNAVAILABLE);
-            return;
-        }
-        if (!user_initiated && this._network_monitor.get_network_metered() &&
-                !this._settings.get_boolean('refresh-metered')) {
-            Utils.ext_log('refresh: metered connection detected! Aborting refresh.');
-            this._refreshDone(-1);
+
+        const cancellable = this._cancellable;
+        const sources = this._getSources(user_initiated);
+        if (sources.length === 0 && Sources.getUsable(this._settings).length > 0) {
+            if (this._network_monitor.get_network_available()) {
+                Utils.ext_log('refresh: metered connection detected! Aborting refresh.');
+                this._refreshDone(RETRY_METERED);
+            } else {
+                Utils.ext_log('refresh: network is not available');
+                this._refreshDone(RETRY_NETWORK_UNAVAILABLE);
+            }
             return;
         }
 
         this._updatePending = true;
+        this._lastAttempt = Date.now();
         this.refreshStatusItem.label.set_text(_('Pending refresh'));
 
-        let pinned = this._settings.get_string('pinned-background');
-        let url = `${NasaApodURL}?per_page=1`;
-        if (pinned.length > 0) // YYYY-MM-DD to yyMMdd
-            url = `${NasaApodURL}/${Utils.parse_path(pinned).date.replace(/-/g, '').slice(2)}`;
-        Utils.ext_log(url);
-
-        // create an http message
-        let message = Soup.Message.new('GET', url);
-
+        let next;
         try {
-            // download response
-            const response = JSON.stringify(normalize_apod(await Utils.make_request(this._httpSession, message)));
-
-            this._settings.set_string('last-json', response);
-            this._settings.set_uint64('last-refresh', Date.now());
-
-            this._parseData(response);
-            await this._downloadImage();
-            this._updatePending = false; // make sure not to repeat while
+            await this._changePicture(sources, cancellable);
+            if (cancellable.is_cancelled())
+                return;
+            if (!this.data.path)
+                this._notifyPicture();
         } catch (e) {
-            Utils.ext_log(e);
-            if (e instanceof MediaTypeError) {
-                this._notifyAPIResults();
-                this._refreshDone();
-            } else if (Number.isInteger(e)) {
-                if (e === 429) {
-                    Notifications.notifyError(
-                        _('Over rate limit (error 429)'),
-                        _('Too many requests. Please try again later.'),
-                        this._networkErrorActions,
-                        user_initiated
-                    );
-                    this._refreshDone(RETRY_RATE_LIMIT_SECONDS);
-                } else {
-                    Notifications.notifyError(_('Network error'),
-                        _('HTTP status code {0}.').replace('{0}', message.status_code),
-                        this._networkErrorActions,
-                        user_initiated
-                    );
-                    this._refreshDone(RETRY_NETWORK_ERROR);
-                }
-            } else {
-                Notifications.notifyError(
-                    _('Generic error'),
-                    e.toString(),
-                    this._networkErrorActions,
-                    user_initiated
-                );
-                this._refreshDone(-1);
+            if (cancellable.is_cancelled())
+                return;
+            Utils.ext_log(`refresh: ${e}`);
+            next = e.retryAfter;
+            Notifications.notifyError(e.title ?? _('Generic error'), e.message,
+                this._networkErrorActions, user_initiated);
+        }
+        this._refreshDone(this._isPinned() ? -1 : next);
+    }
+
+    /**
+     * Tries the sources one after the other until one gives a suitable picture.
+     *
+     * @param {string[]} usable Ids of the sources that can be used
+     * @param {Gio.Cancellable} cancellable Cancelled when the extension is disabled
+     */
+    async _changePicture(usable, cancellable) {
+        if (usable.length === 0) {
+            throw new RefreshError(_('No source to use'),
+                _('Turn on at least one source of pictures in the settings.'));
+        }
+
+        const hd = this._settings.get_string(this._network_monitor.get_network_metered()
+            ? 'image-resolution-metered'
+            : 'image-resolution') === 'hd';
+        const context = {
+            cancellable,
+            hd,
+            httpSession: this._httpSession,
+            settings: this._settings,
+            useThumbnail: this._settings.get_boolean('use-thumbnail'),
+        };
+        const order = Picker.sortSources(usable, this._settings.get_string('source-mode'), this.data['source']);
+        Utils.ext_log(`Sources to try: ${order.join(', ')}`);
+
+        const problems = [];
+        let retryAfter;
+        for (const id of order) {
+            try {
+                // One source at a time: the next one is needed only if this one fails
+                // eslint-disable-next-line no-await-in-loop
+                const pictures = await Sources.SOURCES[id].list(context);
+                // eslint-disable-next-line no-await-in-loop
+                if (await this._tryPictures(pictures, hd, cancellable))
+                    return;
+                problems.push([id, _('no new picture of the wanted size')]);
+            } catch (e) {
+                if (cancellable.is_cancelled())
+                    throw e;
+                problems.push([id, describe_error(e)]);
+                retryAfter = Math.max(retryAfter ?? 0, e === 429 ? RETRY_RATE_LIMIT_SECONDS : RETRY_NETWORK_ERROR);
             }
+            Utils.ext_log(`${id}: ${problems.at(-1)[1]}`);
+        }
+
+        const error = new RefreshError(_('No new picture found'),
+            problems.map(([id, text]) => `${Sources.SOURCES[id].label(_)}: ${text}`).join('\n'));
+        error.retryAfter = retryAfter;
+        throw error;
+    }
+
+    /**
+     * @param {object[]} pictures Pictures of a source
+     * @param {boolean} hd Whether the biggest version is going to be downloaded
+     * @param {Gio.Cancellable} cancellable Cancelled when the extension is disabled
+     * @returns {Promise<boolean>} Whether the background was changed
+     */
+    async _tryPictures(pictures, hd, cancellable) {
+        const landscapeOnly = this._settings.get_boolean('landscape-only');
+        const minWidth = this._settings.get_int('min-width');
+        // A picture refused now may be fine after changing the settings
+        const refusedId = picture => `${landscapeOnly ? 'landscape' : 'any'} ${minWidth} ${picture.id}`;
+        const refused = this._settings.get_strv('refused-pictures');
+        const seen = this._settings.get_strv('seen-pictures');
+
+        let attempts = 0;
+        let missing;
+        for (const picture of Picker.sortPictures(pictures, seen, this.data['id'])) {
+            const filter = {landscapeOnly, minWidth: hd || picture.path ? minWidth : 0};
+            if (refused.includes(refusedId(picture)) || !Picker.isSuitable(picture.width, picture.height, filter))
+                continue;
+
+            let filename;
+            try {
+                // eslint-disable-next-line no-await-in-loop
+                filename = await this._getFile(picture, hd, filter, cancellable);
+            } catch (e) {
+                // This picture is gone, but the others may be there
+                if (!(e >= 400 && e < 500) || e === 429 || ++attempts >= MAX_REFUSED_DOWNLOADS)
+                    throw e;
+                Utils.ext_log(`${picture.id}: ${describe_error(e)}`);
+                missing = e;
+                continue;
+            }
+            if (cancellable.is_cancelled())
+                return false;
+            if (filename) {
+                this.data = {...picture, filename};
+                this._settings.set_string('last-json', JSON.stringify(this.data));
+                this._settings.set_uint64('last-refresh', Date.now());
+                this._settings.set_strv('seen-pictures',
+                    [...seen.filter(id => id !== picture.id), picture.id].slice(-MAX_SEEN));
+                if (!this._isPinned())
+                    this._setBackground();
+                Library.deleteOldImages(this._settings);
+                return true;
+            }
+
+            if (!picture.path) {
+                refused.push(refusedId(picture));
+                this._settings.set_strv('refused-pictures', refused.slice(-MAX_REFUSED));
+                if (++attempts >= MAX_REFUSED_DOWNLOADS)
+                    return false;
+            }
+        }
+        if (missing)
+            throw missing;
+        return false;
+    }
+
+    /**
+     * @param {object} picture Informations about the picture
+     * @param {boolean} hd Whether this is the biggest version
+     * @param {object} filter See Picker.isSuitable
+     * @param {Gio.Cancellable} cancellable Cancelled when the extension is disabled
+     * @returns {Promise<string|null>} Path of the picture, null if it isn't suitable
+     */
+    async _getFile(picture, hd, filter, cancellable) {
+        const isSuitable = ([extension, width, height]) =>
+            IMAGE_EXTENSIONS.includes(extension) && Picker.isSuitable(width, height, filter);
+
+        if (picture.path)
+            return isSuitable(await Utils.get_image_info(picture.path)) ? picture.path : null;
+
+        const folder = Utils.getDownloadFolder(this._settings);
+        const index = Library.loadIndex(folder);
+        const downloaded = Object.keys(index).find(name => index[name].id === picture.id);
+        if (downloaded && (index[downloaded].hd || !hd) && GLib.file_test(folder + downloaded, GLib.FileTest.EXISTS)) {
+            Utils.ext_log(`${downloaded} already downloaded`);
+            return isSuitable(await Utils.get_image_info(folder + downloaded)) ? folder + downloaded : null;
+        }
+
+        GLib.mkdir_with_parents(folder, 0o755);
+        const temporary = Gio.File.new_for_path(`${folder}.download.part`);
+        try {
+            await this._download(picture.url, temporary, cancellable);
+            const info = await Utils.get_image_info(temporary.get_path());
+            if (cancellable.is_cancelled() || !isSuitable(info))
+                return null;
+
+            // Never replace a file that wasn't downloaded for this same picture
+            let name = make_file_name(picture, info[0]);
+            for (let i = 2; GLib.file_test(folder + name, GLib.FileTest.EXISTS) && index[name]?.id !== picture.id; i++)
+                name = make_file_name({...picture, title: `${i} ${picture.title}`}, info[0]);
+            temporary.move(Gio.File.new_for_path(folder + name), Gio.FileCopyFlags.OVERWRITE, null, null);
+            Library.addToIndex(folder, name, {...picture, hd});
+            return folder + name;
+        } finally {
+            if (temporary.query_exists(null))
+                temporary.delete(null);
         }
     }
 
-    _refreshDone(seconds = TIMEOUT_SECONDS) {
+    async _download(url, file, cancellable) {
+        Utils.ext_log(`Downloading ${url} to ${file.get_path()}`);
+        const message = Soup.Message.new('GET', url);
+        if (!message)
+            throw new Error(`Invalid address: ${url}`);
+
+        let bytes_so_far = 0;
+        const gotBodyDataId = message.connect('got-body-data', (__, size) => {
+            bytes_so_far += size;
+            const total_size = message.get_response_headers().get_content_length();
+            if (total_size && !cancellable.is_cancelled()) {
+                const percent = Math.floor(bytes_so_far / total_size * 100);
+                this.refreshStatusItem.label.set_text(_('Download {0} done').replace('{0}', `${percent}%`));
+            }
+        });
+
+        try {
+            await Utils.replace_contents(file, await Utils.download_bytes(this._httpSession, message, cancellable));
+        } finally {
+            message.disconnect(gotBodyDataId);
+        }
+    }
+
+    _refreshDone(seconds) {
         this._updatePending = false;
         this._restartTimeout(seconds);
         this._updateMenuItems();
         Utils.ext_log('Refresh done.');
     }
 
-    _parseData(json) {
-        let parsed = JSON.parse(json);
-
-        const resolution_setting = this._network_monitor.get_network_metered()
-            ? 'image-resolution-metered'
-            : 'image-resolution';
-        const use_hd = this._settings.get_string(resolution_setting) === 'hd';
-
-        Utils.ext_log(`Use thumbnail: ${this._settings.get_boolean('use-thumbnail')}`);
-
-        if (parsed['media_type'] === 'video' && this._settings.get_boolean('use-thumbnail')) {
-            const match = parsed['url'].match(/\/embed\/([a-zA-Z0-9_-]+)/);
-            if (match) {
-                const video_id = match[1];
-                parsed['hdurl'] = `https://i.ytimg.com/vi/${video_id}/maxresdefault.jpg`;
-                parsed['url'] = `https://i.ytimg.com/vi/${video_id}/hqdefault.jpg`;
-                parsed['media_type'] = 'image';
-                Utils.ext_log(`Replaced video (id=${video_id}) with thumbnail: ${parsed['url']}, hires: ${parsed['hdurl']}`);
-            } else if (parsed['hdurl']) {
-                const baseImageUrl = parsed['hdurl'].split('?')[0];
-                parsed['hdurl'] = baseImageUrl;
-                parsed['url'] = `${baseImageUrl}?w=960`;
-                parsed['media_type'] = 'image';
-                Utils.ext_log(`Replaced video with still image: ${parsed['url']}, hires: ${parsed['hdurl']}`);
-            }
-        }
-
-        if (parsed['media_type'] === 'image') {
-            let url = parsed['url'];
-            if (use_hd && 'hdurl' in parsed)
-                url = parsed['hdurl'];
-
-            let url_split = url.split('?')[0].split('.');
-            let extension = url_split[url_split.length - 1];
-            let NasaApodDir = Utils.getDownloadFolder(this._settings);
-            let date = parsed['date'];
-            let title = parsed['title'].replace(/[/\\:*?"<>|]/g, '_').trim();
-
-            this.data = {
-                'title': parsed['title'],
-                'explanation': parsed['explanation'],
-                'copyright': 'copyright' in parsed ? parsed['copyright'].replace('\n', ' ') : undefined,
-                'url': url,
-                'filename': GLib.build_filenamev([NasaApodDir, `${date}-${title}.${extension}`]),
-                'date': parsed['date'],
-            };
-        } else {
-            this.data = {'error': new MediaTypeError(parsed)};
-            throw this.data['error'];
-        }
-    }
-
-    async _downloadImage() {
-        const url = this.data['url'];
-        const file = Gio.file_new_for_path(this.data['filename']);
-
-        if (file.query_exists(null)) {
-            const file_size = file.query_info(Gio.FILE_ATTRIBUTE_STANDARD_SIZE, Gio.FileQueryInfoFlags.NONE, null).get_size();
-            Utils.ext_log(`${this.data['filename']} file size is ${file_size}B`);
-            if (file_size > 0) {
-                Utils.ext_log(`${this.data['filename']} already downloaded`);
-                this._setBackground();
-                if (this._settings.get_string('pinned-background') === '')
-                    this._refreshDone();
-                else
-                    this._refreshDone(-1);
-                return;
-            }
-        }
-
-        const NasaApodDir = Utils.getDownloadFolder(this._settings);
-        const dir = Gio.file_new_for_path(NasaApodDir);
-        if (!dir.query_exists(null))
-            dir.make_directory_with_parents(null);
-
-        Utils.ext_log(`Downloading ${url} to ${file.get_uri()}`);
-
-        // create an http message
-        const message = Soup.Message.new('GET', url);
-
-        // variables for the progress bar
-        let total_size = 0;
-        let bytes_so_far = 0;
-
-        const gotHeadersId = message.connect('got-headers', () => {
-            total_size = message.get_response_headers().get_content_length();
-            Utils.ext_log(`got-headers, total size: ${total_size}B`);
-        });
-
-        const gotBodyDataId = message.connect('got-body-data', (__, size) => {
-            bytes_so_far += size;
-
-            if (total_size) {
-                let fraction = bytes_so_far / total_size;
-                let percent = Math.floor(fraction * 100);
-                this.refreshStatusItem.label.set_text(_('Download {0} done').replace('{0}', `${percent}%`));
-                Utils.ext_log(`downloading ${bytes_so_far}/${total_size}`);
-            }
-        });
-
-        try {
-            const downloaded_bytes = await Utils.download_bytes(this._httpSession, message);
-            await Utils.replace_contents(file, downloaded_bytes);
-
-            Utils.ext_log('Download successful');
-            Utils.deleteOldImages(this._settings);
-            this._setBackground();
-            this._notifyAPIResults();
-            if (this._settings.get_string('pinned-background') === '')
-                this._refreshDone();
-            else
-                this._refreshDone(-1);
-        } catch (e) {
-            Utils.ext_log(`Error: ${e}`);
-            Notifications.notifyError(_("Couldn't fetch image from {0}").replace('{0}', url),
-                _('HTTP status code {0}.').replace('{0}', message.status_code),
-                this._networkErrorActions);
-            file.delete(null);
-            this._refreshDone();
-        } finally {
-            message.disconnect(gotHeadersId);
-            message.disconnect(gotBodyDataId);
-        }
-    }
-
     stop() {
+        this._cancellable.cancel();
         Timer.remove_all();
+        if (this._refreshHoursChangedId) {
+            this._settings?.disconnect(this._refreshHoursChangedId);
+            this._refreshHoursChangedId = null;
+        }
         if (this._hideChangedId) {
             this._settings?.disconnect(this._hideChangedId);
             this._hideChangedId = null;
@@ -599,10 +623,13 @@ const NasaApodIndicator = GObject.registerClass({
 });
 
 
-export default class NasaApodExtension extends Extension {
+export default class NasaApodMultiExtension extends Extension {
     enable() {
-        this._httpSession = new Soup.Session();
-        this._indicator = new NasaApodIndicator(this);
+        // Wikimedia refuses the requests that don't say what program they come from
+        this._httpSession = new Soup.Session({
+            user_agent: `NasaApodMulti/${this.metadata['version-name']} (wallpaper extension for GNOME Shell) `,
+        });
+        this._indicator = new NasaApodMultiIndicator(this);
         this._settings = this.getSettings();
 
         let position = this._settings.get_int('indicator-position');
@@ -613,7 +640,7 @@ export default class NasaApodExtension extends Extension {
                 let new_position = s.get_int(key);
                 this._indicator.stop();
                 this._indicator.destroy();
-                this._indicator = new NasaApodIndicator(this);
+                this._indicator = new NasaApodMultiIndicator(this);
                 Main.panel.addToStatusArea(this.uuid, this._indicator, new_position, 'right');
             }
         });

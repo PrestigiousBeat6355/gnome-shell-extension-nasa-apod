@@ -19,8 +19,10 @@ function addActionsToNotification(notification, actions) {
 }
 
 
-const NotificationPolicy = GObject.registerClass(
-class NotificationPolicy extends MessageTray.NotificationPolicy {
+// Same classes as the original extension: without other names only one of the two could be loaded
+const NotificationPolicy = GObject.registerClass({
+    GTypeName: 'NasaApodMultiNotificationPolicy',
+}, class NotificationPolicy extends MessageTray.NotificationPolicy {
     /**
      * Whether notifications will be shown.
      *
@@ -94,7 +96,7 @@ function getNotificationSource() {
 
         notificationSource = new MessageTray.Source({
             // The source name (e.g. application name)
-            title: 'NASA APOD',
+            title: 'NASA APOD Multi',
             // An icon for the source, used a fallback by notifications
             icon: new Gio.ThemedIcon({name: 'saturn-symbolic'}),
             // Same as `icon`, but takes a themed icon name
@@ -147,7 +149,7 @@ export function notify(msg, details, transient, actions = []) {
  * @param {bool} [user_initiated=true] Whether the user initiated the action or not (to avoid spamming notifications from background activity)
  */
 export function notifyError(msg, details, actions = [], user_initiated = true) {
-    let prefix = 'NASA APOD extension error';
+    let prefix = 'NASA APOD Multi extension error';
     // Always log the errors
     if (details)
         console.log(`${prefix}: ${msg}: ${details}`);

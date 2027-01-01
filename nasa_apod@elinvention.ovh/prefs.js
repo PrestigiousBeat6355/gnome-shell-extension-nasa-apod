@@ -6,6 +6,7 @@ import Gtk from 'gi://Gtk';
 import Gdk from 'gi://Gdk';
 
 import * as GeneralPrefs from './preferences/generalPage.js';
+import * as SourcesPrefs from './preferences/sourcesPage.js';
 import * as NetworkPrefs from './preferences/networkPage.js';
 import * as HistoryPrefs from './preferences/historyPage.js';
 import * as AboutPrefs from './preferences/aboutPage.js';
@@ -25,10 +26,12 @@ export default class NasaApodExtensionPreferences extends ExtensionPreferences {
             Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
 
         let settings_page = new GeneralPrefs.GeneralPage(settings);
+        let sources_page = new SourcesPrefs.SourcesPage(settings);
         let network_page = new NetworkPrefs.NetworkPage(settings);
         let history_page = new HistoryPrefs.HistoryPage(settings);
-        let about_page = new AboutPrefs.AboutPage(settings, `${this.path}/icons/nasa.svg`, this.metadata['version-name']);
+        let about_page = new AboutPrefs.AboutPage(settings, `${this.path}/icons/nasa.svg`, this.metadata['version-name'], this.metadata['url']);
 
+        window.add(sources_page);
         window.add(settings_page);
         window.add(network_page);
         window.add(history_page);

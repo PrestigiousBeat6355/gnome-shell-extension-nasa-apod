@@ -1,6 +1,6 @@
 {
-  "uuid": "nasa_apod@elinvention.ovh",
-  "name": "NASA APOD Wallpaper Changer",
+  "uuid": "nasa-apod-multi@prestigiousbeat6355.github.io",
+  "name": "NASA APOD Multi",
   "shell-version": [
     "45",
     "46",
@@ -10,10 +10,10 @@
     "50",
     "51"
   ],
-  "gettext-domain": "nasa-apod",
-  "settings-schema": "org.gnome.shell.extensions.nasa-apod",
-  "description": "Change your wallpaper daily to the NASA's astronomy picture of the day",
-  "url": "https://github.com/Elinvention/gnome-shell-extension-nasa-apod",
-  "version-name": "45.1.1"
+  "gettext-domain": "nasa-apod-multi",
+  "settings-schema": "org.gnome.shell.extensions.nasa-apod-multi",
+  "description": "Change your wallpaper with pictures from NASA APOD, Bing, Wikimedia Commons, your own folder or a JSON address. Modified version of NASA APOD Wallpaper Changer by Elia Argentieri.",
+  "url": "https://github.com/PrestigiousBeat6355/gnome-shell-extension-nasa-apod",
+  "version-name": "45.1.1 multi 1"
 }
 

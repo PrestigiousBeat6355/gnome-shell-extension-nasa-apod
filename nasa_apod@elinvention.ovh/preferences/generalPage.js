@@ -26,7 +26,7 @@ function openDownloadFolderDialog(transient_for, settings, downloadFolderButton)
     });
     fileChooser.add_button(_('Cancel'), Gtk.ResponseType.CANCEL);
     fileChooser.add_button(_('Select'), Gtk.ResponseType.ACCEPT);
-    fileChooser.add_shortcut_folder(Gio.File.new_for_path(`${GLib.get_user_cache_dir()}/apod`));
+    fileChooser.add_shortcut_folder(Gio.File.new_for_path(`${GLib.get_user_cache_dir()}/nasa-apod-multi`));
     fileChooser.connect('response', function (dialog, response) {
         Utils.ext_log(`FileChooser response: ${response}`);
         if (response === Gtk.ResponseType.ACCEPT) {
@@ -41,8 +41,9 @@ function openDownloadFolderDialog(transient_for, settings, downloadFolderButton)
 }
 
 
-export const GeneralPage = GObject.registerClass(
-class NasaApodGeneralPage extends Adw.PreferencesPage {
+export const GeneralPage = GObject.registerClass({
+    GTypeName: 'NasaApodMultiGeneralPage',
+}, class NasaApodGeneralPage extends Adw.PreferencesPage {
     constructor(settings) {
         super({
             title: _('General'),
@@ -137,21 +138,14 @@ class NasaApodGeneralPage extends Adw.PreferencesPage {
         });
 
         // Set background
-        const backgroundModel = new Gtk.StringList();
-        backgroundModel.append('none');
-        backgroundModel.append('centered');
-        backgroundModel.append('scaled');
-        backgroundModel.append('spanned');
-        backgroundModel.append('stretched');
-        backgroundModel.append('wallpaper');
-        backgroundModel.append('zoom');
-        backgroundModel.append('default');
+        const backgroundOptions = ['none', 'centered', 'scaled', 'spanned', 'stretched', 'wallpaper', 'zoom', 'default'];
+        const backgroundModel = Gtk.StringList.new(backgroundOptions);
 
         const backgroundComboRow = new Adw.ComboRow({
             title: _('Set background image:'),
             subtitle: _('Set how the image is adapted to the monitor resolution'),
             model: backgroundModel,
-            selected: this._settings.get_string('background-options') === 'hd' ? 0 : 1,
+            selected: backgroundOptions.indexOf(this._settings.get_string('background-options')),
         });
 
         // Download folder
@@ -172,7 +166,7 @@ class NasaApodGeneralPage extends Adw.PreferencesPage {
         });
         let thumbnailRow = new Adw.ActionRow({
             title: _('Download thumbnail from YouTube for videos'),
-            subtitle: _('If the APOD is a YouTube video, download and use its thumbnail as wallpaper'),
+            subtitle: _('If the APOD is a video, use a still image of it. Otherwise videos are skipped.'),
             activatable_widget: thumbnailSwitch,
         });
         thumbnailRow.add_suffix(thumbnailSwitch);
@@ -195,7 +189,7 @@ class NasaApodGeneralPage extends Adw.PreferencesPage {
             this._settings.set_boolean('notify', widget.get_active());
         });
         transientCheckButton.connect('notify::active', widget => {
-            this._settings.set_boolean('transient', widget.selected);
+            this._settings.set_boolean('transient', widget.get_active());
         });
 
         backgroundComboRow.connect('notify::selected', widget => {

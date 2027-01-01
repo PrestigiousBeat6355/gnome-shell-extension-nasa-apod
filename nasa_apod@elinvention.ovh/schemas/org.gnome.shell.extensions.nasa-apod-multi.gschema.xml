@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist gettext-domain="nasa-apod-multi">
+
+
+
+  <schema id="org.gnome.shell.extensions.nasa-apod-multi"
+      path="/org/gnome/shell/extensions/nasa-apod-multi/">
+
+    <key name="hide" type="b">
+      <default>false</default>
+        <summary>Hide indicator</summary>
+        <description>Hide indicator icon from status area</description>
+    </key>
+
+    <key name="notify" type="b">
+      <default>true</default>
+        <summary>Send a notifications</summary>
+        <description>Send a notification with explanation when the picture of the day is downloaded</description>
+    </key>
+
+    <key name="transient" type="b">
+      <default>true</default>
+        <summary>Use transient notifications (auto dismiss)</summary>
+        <description></description>
+    </key>
+
+    <key name="set-background" type="b">
+      <default>true</default>
+        <summary>Set background</summary>
+        <description>Set background to the downloaded picture</description>
+    </key>
+
+    <key name="use-thumbnail" type="b">
+      <default>false</default>
+      <summary>Use thumbnail (requires a call to YouTube APIs)</summary>
+      <description>Use thumbnail for video</description>
+    </key>
+
+    <key name="download-folder" type="s">
+      <default>""</default>
+      <summary>Where to download pictures.</summary>
+      <description>An empty string means that the default folder is used: ~/.cache/nasa-apod-multi/</description>
+    </key>
+
+    <key name="last-refresh" type="t">
+      <default>0</default>
+      <summary>Last performed refresh.</summary>
+      <description></description>
+    </key>
+
+    <key name="last-json" type="s">
+      <default>""</default>
+      <summary>Informations about the current picture (JSON).</summary>
+      <description></description>
+    </key>
+
+    <key name="background-options" type="s">
+      <default>"default"</default>
+      <summary>Background image adjustment.</summary>
+      <description></description>
+    </key>
+
+    <key name="pinned-background" type="s">
+      <default>""</default>
+      <summary>Pinned Background</summary>
+      <description>Pinned Background allows you to pin an old background and prevent the extension from replacing it with a new one.</description>
+    </key>
+    
+    <key name="image-resolution" type="s">
+      <default>"hd"</default>
+        <summary>Image resolution.</summary>
+        <description>Can be "hd" or "lowres".
+        "hd" downloads the biggest version offered by the source.
+        "lowres" downloads a smaller one, if the source has it.</description>
+    </key>
+    
+    <key name="image-resolution-metered" type="s">
+      <default>"lowres"</default>
+        <summary>Image resolution on metered networks.</summary>
+        <description>Same as image-resolution, but only applies to metered networks.</description>
+    </key>
+
+    <key name="refresh-metered" type="b">
+      <default>false</default>
+        <summary>Automatic refresh with metered network.</summary>
+        <description>If false disables automatic image download when the network is metered.</description>
+    </key>
+
+    <key name="indicator-position" type="i">
+      <default>0</default>
+        <summary>Indicator position.</summary>
+        <description>Useful to statically position the indicator in the status area.</description>
+    </key>
+
+    <key name="keep-days" type="i">
+      <default>0</default>
+      <summary>Days to keep.</summary>
+      <description>How many days of images to keep. 0 means keep forever.</description>
+    </key>
+
+    <key name="enabled-sources" type="as">
+      <default>["nasa", "bing", "wikimedia", "local", "custom"]</default>
+      <summary>Enabled sources.</summary>
+      <description>"local" and "custom" are used only after local-folder and custom-json-url are set.</description>
+    </key>
+
+    <key name="source-order" type="as">
+      <default>["nasa", "bing", "wikimedia", "local", "custom"]</default>
+      <summary>Order of the sources.</summary>
+      <description>With source-mode "sequence" the sources are used in this order. With "random" this is the order of the sources to try when the chosen one has nothing suitable.</description>
+    </key>
+
+    <key name="source-mode" type="s">
+      <choices>
+        <choice value="random"/>
+        <choice value="sequence"/>
+      </choices>
+      <default>"random"</default>
+      <summary>How to choose the next source.</summary>
+      <description>"random" or "sequence".</description>
+    </key>
+
+    <key name="refresh-hours" type="i">
+      <range min="1" max="168"/>
+      <default>6</default>
+      <summary>Hours between two pictures.</summary>
+      <description></description>
+    </key>
+
+    <key name="landscape-only" type="b">
+      <default>true</default>
+      <summary>Only landscape pictures.</summary>
+      <description>Refuse the pictures that are not wider than tall.</description>
+    </key>
+
+    <key name="min-width" type="i">
+      <range min="0" max="16384"/>
+      <default>1920</default>
+      <summary>Minimum width in pixels.</summary>
+      <description>Refuse narrower pictures. 0 accepts any size. Ignored for the low resolution versions.</description>
+    </key>
+
+    <key name="local-folder" type="s">
+      <default>""</default>
+      <summary>Folder with the user's pictures.</summary>
+      <description>Nothing in this folder is ever changed or deleted.</description>
+    </key>
+
+    <key name="custom-json-url" type="s">
+      <default>""</default>
+      <summary>Address of a JSON list of pictures.</summary>
+      <description>http://, https:// or file:// address. The format is described in README.md.</description>
+    </key>
+
+    <key name="seen-pictures" type="as">
+      <default>[]</default>
+      <summary>Ids of the last pictures shown.</summary>
+      <description></description>
+    </key>
+
+    <key name="refused-pictures" type="as">
+      <default>[]</default>
+      <summary>Ids of the pictures that turned out to be unsuitable once downloaded.</summary>
+      <description>Used not to download them again.</description>
+    </key>
+
+  </schema>
+</schemalist>

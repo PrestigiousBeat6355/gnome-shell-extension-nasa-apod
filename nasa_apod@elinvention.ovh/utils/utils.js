@@ -1,6 +1,7 @@
 'use strict';
 
 import Gio from 'gi://Gio';
+import GdkPixbuf from 'gi://GdkPixbuf';
 import GLib from 'gi://GLib';
 import Soup from 'gi://Soup';
 
@@ -9,7 +10,7 @@ import Soup from 'gi://Soup';
  * @param {string} msg Message to log
  */
 export function ext_log(msg) {
-    print(`NASA APOD extension: ${msg}`);
+    console.log(`NASA APOD Multi extension: ${msg}`);
 }
 
 /**
@@ -28,12 +29,12 @@ export function dump(object) {
  * @returns {string} Path to the download folder taken from settings
  */
 export function getDownloadFolder(settings) {
-    let NasaApodDir = settings.get_string('download-folder');
-    if (NasaApodDir === '')
-        NasaApodDir = `${GLib.get_home_dir()}/.cache/apod/`;
-    else if (!NasaApodDir.endsWith('/'))
-        NasaApodDir += '/';
-    return NasaApodDir;
+    let folder = settings.get_string('download-folder');
+    if (folder === '')
+        folder = `${GLib.get_user_cache_dir()}/nasa-apod-multi/`;
+    else if (!folder.endsWith('/'))
+        folder += '/';
+    return folder;
 }
 
 /**
@@ -44,7 +45,7 @@ export function setBackgroundBasedOnSettings(settings, filename = null) {
     let backgroundSettings = getBackgroundSettings();
 
     if ((typeof filename === 'string' || filename instanceof String) && !filename.startsWith('file://'))
-        filename = `file://${filename}`;
+        filename = Gio.File.new_for_path(filename).get_uri();
 
     if (settings.get_boolean('set-background')) {
         if (filename !== null) {
@@ -161,14 +162,15 @@ export function getCurrentBackgroundUri() {
 /**
  * @param {Object} httpSession Soup.Session
  * @param {Object} message Soup.message
+ * @param {Object} [cancellable] Gio.Cancellable
  * @returns a Promise that resolves with the response body
  */
-export function make_request(httpSession, message) {
+export function make_request(httpSession, message, cancellable = null) {
     return new Promise((resolve, reject) => {
-        httpSession.send_and_read_async(message, GLib.PRIORITY_DEFAULT, null, (session, result) => {
+        httpSession.send_and_read_async(message, GLib.PRIORITY_DEFAULT, cancellable, (session, result) => {
             try {
                 const bytes = session.send_and_read_finish(result);
-                if (message.get_status() === Soup.Status.OK) {
+                if (message.status_code === Soup.Status.OK) {
                     // Successful request
                     let limit = message.get_response_headers().get_one('X-RateLimit-Limit');
                     let remaining = message.get_response_headers().get_one('X-RateLimit-Remaining');
@@ -180,7 +182,7 @@ export function make_request(httpSession, message) {
 
                     resolve(response);
                 } else {
-                    reject(message.get_status());
+                    reject(message.status_code);
                 }
             } catch (error) {
                 reject(error);
@@ -192,13 +194,14 @@ export function make_request(httpSession, message) {
 /**
  * @param {Object} httpSession Soup.Session
  * @param {Object} message Soup.message
+ * @param {Object} [cancellable] Gio.Cancellable
  * @returns a Promise that resolves with the downloaded bytes
  */
-export function download_bytes(httpSession, message) {
+export function download_bytes(httpSession, message, cancellable = null) {
     return new Promise((resolve, reject) => {
-        httpSession.send_and_read_async(message, GLib.PRIORITY_DEFAULT, null, (session, response_task) => {
+        httpSession.send_and_read_async(message, GLib.PRIORITY_DEFAULT, cancellable, (session, response_task) => {
             try {
-                if (message.get_status() === Soup.Status.OK) {
+                if (message.status_code === Soup.Status.OK) {
                     const total_size = message.get_response_headers().get_content_length();
                     ext_log(`Download size: ${total_size}B`);
 
@@ -207,7 +210,7 @@ export function download_bytes(httpSession, message) {
 
                     resolve(input_bytes);
                 } else {
-                    reject(message.get_status());
+                    reject(message.status_code);
                 }
             } catch (error) {
                 reject(error);
@@ -270,42 +273,20 @@ export function getMeanImageSize(path) {
 }
 
 /**
- * @param {Object} settings Gio.Settings object
+ * @param {string} path Path of a picture
+ * @returns {Promise<Array>} Extension for this kind of file ('' if it is not a picture), width and height
  */
-export function deleteOldImages(settings) {
-    const keepDays = settings.get_int('keep-days');
-    if (keepDays <= 0) return;
-
-    const downloadFolder = getDownloadFolder(settings);
-    const pinned = settings.get_string('pinned-background');
-    const now = new Date();
-    now.setHours(0, 0, 0, 0);
-
-    const fileNames = list_files(downloadFolder);
-    for (const fileName of fileNames) {
-        if (fileName === pinned) continue;
-        
-        try {
-            const info = parse_path(downloadFolder + fileName);
-            if (info.date) {
-                const fileDate = new Date(info.date);
-                if (!isNaN(fileDate.getTime())) {
-                    fileDate.setHours(0, 0, 0, 0);
-                    const diffTime = now - fileDate;
-                    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)); 
-
-                    if (diffDays >= keepDays) {
-                        const file = Gio.file_new_for_path(downloadFolder + fileName);
-                        file.delete(null);
-                        ext_log(`Deleted old image: ${fileName}`);
-                    }
-                }
+export function get_image_info(path) {
+    return new Promise(resolve => {
+        GdkPixbuf.Pixbuf.get_file_info_async(path, null, (_source, result) => {
+            try {
+                const [format, width, height] = GdkPixbuf.Pixbuf.get_file_info_finish(result);
+                const extension = format?.get_extensions()[0] ?? '';
+                resolve([extension === 'jpeg' ? 'jpg' : extension, width, height]);
+            } catch (e) {
+                ext_log(`Could not read the size of ${path}: ${e}`);
+                resolve(['', 0, 0]);
             }
-        } catch (e) {
-            ext_log(`Error processing file for deletion: ${fileName} - ${e}`);
-        }
-    }
+        });
+    });
 }
-
-
-
