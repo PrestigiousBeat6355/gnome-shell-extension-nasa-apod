@@ -21,7 +21,7 @@ export function loadIndex(folder) {
     try {
         const [, contents] = GLib.file_get_contents(folder + INDEX_NAME);
         const index = JSON.parse(new TextDecoder('utf-8').decode(contents));
-        return index && typeof index === 'object' && !Array.isArray(index) ? index : {};
+        return Object.fromEntries(Object.entries(index).filter(([, picture]) => picture && typeof picture === 'object'));
     } catch {
         return {};
     }

@@ -2,6 +2,9 @@
 
 import {shuffle} from '../sources/common.js';
 
+// GNOME keeps the whole wallpaper in memory, 4 bytes for each pixel
+const MAX_PIXELS = 100 * 1000 * 1000;
+
 
 /**
  * Which source to try first, and which ones to fall back to if it has nothing.
@@ -49,5 +52,7 @@ export function sortPictures(pictures, seen, current, random = Math.random) {
 export function isSuitable(width, height, {landscapeOnly, minWidth}) {
     if (!width || !height)
         return true;
+    if (width * height > MAX_PIXELS)
+        return false;
     return !(landscapeOnly && width <= height) && width >= minWidth;
 }

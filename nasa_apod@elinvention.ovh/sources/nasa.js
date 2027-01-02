@@ -29,7 +29,7 @@ function video_thumbnail(entry, hd) {
 export function parse(response, {hd, useThumbnail}) {
     const entries = Array.isArray(response) ? response : [response];
     return entries.map(entry => {
-        const image = http_url(entry['hdurl'])?.split('?')[0];
+        const image = http_url(entry['hdurl'])?.split('?')[0].replace(/^http:/i, 'https:');
         let url;
         if (entry['media_type'] === 'image')
             url = image;

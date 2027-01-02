@@ -7,6 +7,19 @@ import Soup from 'gi://Soup';
 import * as Utils from '../utils/utils.js';
 
 
+// Everything that comes from a server is limited, because this code runs inside
+// GNOME Shell: a huge answer would freeze or kill the whole desktop
+const MAX_JSON_BYTES = 5 * 1024 * 1024;
+const MAX_HTML_LENGTH = 20000;
+const MAX_LENGTH = {
+    id: 1000,
+    title: 200,
+    explanation: 5000,
+    credit: 500,
+    website: 2000,
+    url: 4000,
+};
+
 /** File extensions that GNOME can show as a background. */
 export const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
 
@@ -36,10 +49,11 @@ export const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
 export function strip_html(html) {
     if (!html)
         return '';
-    return String(html)
-        .replace(/<(style|script)\b[\s\S]*?<\/\1\s*>/gi, '')
+    return String(html).slice(0, MAX_HTML_LENGTH)
+        // Each pattern stops at the next '<' or at the end, so that the time grows only with the length
+        .replace(/<(style|script)\b[\s\S]*?(?:<\/\1\s*>|$)/gi, '')
         .replace(/<br\s*\/?>/gi, '\n')
-        .replace(/<[^>]*>/g, '')
+        .replace(/<[^<>]*>/g, '')
         .replace(/&#(x[0-9a-f]+|\d+);/gi, (match, code) => {
             const val = code.toLowerCase().startsWith('x') ? parseInt(code.slice(1), 16) : parseInt(code, 10);
             return val <= 0x10FFFF ? String.fromCodePoint(val) : match;
@@ -60,6 +74,25 @@ export function strip_html(html) {
  */
 export function http_url(text) {
     return typeof text === 'string' && /^https?:\/\/[^\s/]/i.test(text) ? text : undefined;
+}
+
+/**
+ * @param {Picture} picture A picture, as made by a source
+ * @returns {Picture|null} The same with shorter texts, null if its address is too long
+ */
+export function limit_picture(picture) {
+    if (picture.path)
+        return picture;
+    if (picture.url.length > MAX_LENGTH.url)
+        return null;
+    const limited = {...picture};
+    for (const key of ['id', 'title', 'explanation', 'credit']) {
+        if (limited[key]?.length > MAX_LENGTH[key])
+            limited[key] = `${[...limited[key].slice(0, MAX_LENGTH[key])].slice(0, -1).join('')}…`;
+    }
+    if (limited.website?.length > MAX_LENGTH.website)
+        delete limited.website;
+    return limited;
 }
 
 /**
@@ -91,12 +124,12 @@ export function shuffle(array, random = Math.random) {
  * @returns {Promise<*>} The parsed document
  */
 export async function get_json(context, url) {
-    Utils.ext_log(`GET ${url}`);
+    Utils.ext_log(`GET ${Utils.hide_secrets(url)}`);
     const message = Soup.Message.new('GET', url);
     if (!message)
-        throw new Error(`Invalid address: ${url}`);
+        throw new Error('Invalid address');
     message.get_request_headers().append('Accept', 'application/json');
-    return JSON.parse(await Utils.make_request(context.httpSession, message, context.cancellable));
+    return JSON.parse(await Utils.make_request(context.httpSession, message, context.cancellable, MAX_JSON_BYTES));
 }
 
 /**

@@ -14,6 +14,6 @@
   "settings-schema": "org.gnome.shell.extensions.nasa-apod-multi",
   "description": "Change your wallpaper with pictures from NASA APOD, Bing, Wikimedia Commons, your own folder or a JSON address. Modified version of NASA APOD Wallpaper Changer by Elia Argentieri.",
   "url": "https://github.com/PrestigiousBeat6355/gnome-shell-extension-nasa-apod",
-  "version-name": "45.1.1 multi 2"
+  "version-name": "45.1.1 multi 3"
 }
 

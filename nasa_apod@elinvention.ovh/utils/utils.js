@@ -14,6 +14,45 @@ export function ext_log(msg) {
 }
 
 /**
+ * @param {string} url Any address
+ * @returns {string} The address without password and parameters, that may be private
+ */
+export function hide_secrets(url) {
+    return String(url).replace(/^([a-z]+:\/\/)[^/?#]*@/i, '$1').replace(/[?#][\s\S]*$/, '?…').slice(0, 300);
+}
+
+/**
+ * Stops a download that is bigger than expected.
+ *
+ * @param {Object} message Soup.message
+ * @param {Object} [cancellable] Gio.Cancellable of the caller
+ * @param {number} max_bytes Maximum size of the response
+ * @returns {Object} limited: Gio.Cancellable to use for the request; finish: throws if it was too big
+ */
+function limit_size(message, cancellable, max_bytes) {
+    const limited = new Gio.Cancellable();
+    const cancelId = cancellable?.connect(() => limited.cancel());
+    let bytes = 0, too_big = false;
+    const dataId = message.connect('got-body-data', (_message, size) => {
+        bytes += size;
+        if (bytes > max_bytes && !too_big) {
+            too_big = true;
+            limited.cancel();
+        }
+    });
+    return {
+        limited,
+        finish() {
+            message.disconnect(dataId);
+            if (cancelId)
+                cancellable.disconnect(cancelId);
+            if (too_big)
+                throw new Error(`Bigger than ${formatSize(max_bytes)}`);
+        },
+    };
+}
+
+/**
  * @param {Object} object Object to dump in the log
  */
 export function dump(object) {
@@ -163,12 +202,15 @@ export function getCurrentBackgroundUri() {
  * @param {Object} httpSession Soup.Session
  * @param {Object} message Soup.message
  * @param {Object} [cancellable] Gio.Cancellable
+ * @param {number} [max_bytes] Maximum size of the response
  * @returns a Promise that resolves with the response body
  */
-export function make_request(httpSession, message, cancellable = null) {
+export function make_request(httpSession, message, cancellable = null, max_bytes = Infinity) {
+    const {limited, finish} = limit_size(message, cancellable, max_bytes);
     return new Promise((resolve, reject) => {
-        httpSession.send_and_read_async(message, GLib.PRIORITY_DEFAULT, cancellable, (session, result) => {
+        httpSession.send_and_read_async(message, GLib.PRIORITY_DEFAULT, limited, (session, result) => {
             try {
+                finish();
                 const bytes = session.send_and_read_finish(result);
                 if (message.status_code === Soup.Status.OK) {
                     // Successful request
@@ -195,12 +237,15 @@ export function make_request(httpSession, message, cancellable = null) {
  * @param {Object} httpSession Soup.Session
  * @param {Object} message Soup.message
  * @param {Object} [cancellable] Gio.Cancellable
+ * @param {number} [max_bytes] Maximum size of the response
  * @returns a Promise that resolves with the downloaded bytes
  */
-export function download_bytes(httpSession, message, cancellable = null) {
+export function download_bytes(httpSession, message, cancellable = null, max_bytes = Infinity) {
+    const {limited, finish} = limit_size(message, cancellable, max_bytes);
     return new Promise((resolve, reject) => {
-        httpSession.send_and_read_async(message, GLib.PRIORITY_DEFAULT, cancellable, (session, response_task) => {
+        httpSession.send_and_read_async(message, GLib.PRIORITY_DEFAULT, limited, (session, response_task) => {
             try {
+                finish();
                 if (message.status_code === Soup.Status.OK) {
                     const total_size = message.get_response_headers().get_content_length();
                     ext_log(`Download size: ${total_size}B`);

@@ -18,7 +18,7 @@ import * as Library from './utils/library.js';
 import * as Picker from './utils/picker.js';
 import * as Utils from './utils/utils.js';
 import * as Sources from './sources/index.js';
-import {IMAGE_EXTENSIONS} from './sources/common.js';
+import {IMAGE_EXTENSIONS, limit_picture} from './sources/common.js';
 
 
 const IndicatorName = 'NasaApodMultiIndicator';
@@ -29,6 +29,7 @@ const RETRY_NETWORK_ERROR = 600;
 const RETRY_METERED = 60 * 30;
 // How many pictures of a source to download and refuse before trying another one
 const MAX_REFUSED_DOWNLOADS = 3;
+const MAX_PICTURE_BYTES = 100 * 1024 * 1024;
 const MAX_SEEN = 300;
 const MAX_REFUSED = 300;
 
@@ -37,7 +38,7 @@ const MAX_REFUSED = 300;
  * @param {string} url An URL to open on the default browser
  */
 function xdg_open(url) {
-    Utils.ext_log(`xdg-open ${url}`);
+    Utils.ext_log(`xdg-open ${Utils.hide_secrets(url)}`);
     Util.spawn(['xdg-open', url]);
 }
 
@@ -90,6 +91,7 @@ function make_file_name(picture, extension) {
     const clean = text => text.replace(/[/\\:*?"<>|\u0000-\u001f]/g, '_').trim();
     let title = clean(picture.title);
     // File names can't be longer than 255 bytes
+    title = [...title].slice(0, 180).join('');
     while (new TextEncoder().encode(title).length > 180)
         title = [...title].slice(0, -1).join('');
     return `${clean(picture.date)}-${title.trim()} (${picture.source}).${extension}`;
@@ -447,7 +449,7 @@ const NasaApodMultiIndicator = GObject.registerClass({
             try {
                 // One source at a time: the next one is needed only if this one fails
                 // eslint-disable-next-line no-await-in-loop
-                const pictures = await Sources.SOURCES[id].list(context);
+                const pictures = (await Sources.SOURCES[id].list(context)).map(limit_picture).filter(Boolean);
                 // eslint-disable-next-line no-await-in-loop
                 if (await this._tryPictures(pictures, hd, cancellable))
                     return;
@@ -499,7 +501,7 @@ const NasaApodMultiIndicator = GObject.registerClass({
                 // This picture is gone, but the others may be there
                 if (!(e >= 400 && e < 500) || e === 429 || ++attempts >= MAX_REFUSED_DOWNLOADS)
                     throw e;
-                Utils.ext_log(`${picture.id}: ${describe_error(e)}`);
+                Utils.ext_log(`${picture.source}, ${picture.title}: ${describe_error(e)}`);
                 missing = e;
                 continue;
             }
@@ -574,10 +576,10 @@ const NasaApodMultiIndicator = GObject.registerClass({
     }
 
     async _download(url, file, cancellable) {
-        Utils.ext_log(`Downloading ${url} to ${file.get_path()}`);
+        Utils.ext_log(`Downloading ${Utils.hide_secrets(url)} to ${file.get_path()}`);
         const message = Soup.Message.new('GET', url);
         if (!message)
-            throw new Error(`Invalid address: ${url}`);
+            throw new Error('Invalid address');
 
         let bytes_so_far = 0;
         const gotBodyDataId = message.connect('got-body-data', (__, size) => {
@@ -590,7 +592,8 @@ const NasaApodMultiIndicator = GObject.registerClass({
         });
 
         try {
-            await Utils.replace_contents(file, await Utils.download_bytes(this._httpSession, message, cancellable));
+            await Utils.replace_contents(file, await Utils.download_bytes(this._httpSession, message, cancellable,
+                MAX_PICTURE_BYTES));
         } finally {
             message.disconnect(gotBodyDataId);
         }
